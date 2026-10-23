@@ -1,0 +1,32 @@
+# board/ апп — build-аас өмнөх бүх шалгалт. (board/ нь өөрийн репо бол энэ файл ажиллана;
+# монорепо бол working-directory: board болгож өөрчилнө.)
+name: board-ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Unit тест (vitest)
+        run: npm run test:run
+      - name: Бүх хичээлийн schema + глиф + байрлал
+        run: npm run check:all
+      - name: Детерминизм (102 хичээлийн зураас өөрчлөгдөөгүй)
+        run: npm run check:determinism
+      - name: Build (PWA)
+        run: npm run build
+      - name: e2e (headless Chrome)
+        run: npx playwright-core install chromium --with-deps && CHROME_PATH=$(node -e "console.log(require('playwright-core').chromium.executablePath())") npm run e2e
+      - uses: actions/upload-artifact@v4
+        with:
+          name: board-dist
+          path: dist

@@ -1,0 +1,38 @@
+{
+  "name": "mathminds-board",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "node scripts/check-lessons.mjs",
+    "test": "vitest",
+    "test:run": "vitest run",
+    "check:all": "node scripts/check-all.mjs",
+    "glyph-report": "node scripts/glyph-report.mjs",
+    "dev:https": "HTTPS=1 vite",
+    "check:determinism": "node scripts/determinism.mjs",
+    "e2e": "vitest run --config vitest.e2e.config.mjs",
+    "ci": "npm run test:run && npm run check:all && npm run check:determinism && npm run build"
+  },
+  "dependencies": {
+    "@excalidraw/excalidraw": "^0.18.1",
+    "fractional-indexing": "^3.2.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.7",
+    "@vitejs/plugin-basic-ssl": "^2.3.0",
+    "@vitejs/plugin-react": "^5.0.4",
+    "jsdom": "^29.1.1",
+    "playwright-core": "^1.63.0",
+    "vite": "^7.1.7",
+    "vite-plugin-pwa": "^1.3.0",
+    "vitest": "^4.1.11"
+  }
+}

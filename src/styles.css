@@ -1,0 +1,262 @@
+:root {
+  --bg: #fffcf5;
+  --panel: rgba(255, 255, 255, 0.96);
+  --ink: #212529;
+  --muted: #868e96;
+  --accent: #2f9e44;
+  --blue: #1971c2;
+  --red: #e03131;
+  --shadow: 0 6px 24px rgba(0, 0, 0, 0.14);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; height: 100%; background: var(--bg); overflow: hidden; }
+.app { position: fixed; inset: 0; }
+.stage { position: absolute; inset: 0; }
+.stage .excalidraw { --color-primary: var(--blue); }
+/* view mode: hide everything Excalidraw draws around the canvas */
+.stage:not(.editing) .excalidraw .layer-ui__wrapper,
+.stage:not(.editing) .excalidraw .App-bottom-bar,
+.stage:not(.editing) .excalidraw .zen-mode-transition,
+.stage .excalidraw .welcome-screen-center,
+.stage .excalidraw .disable-zen-mode,
+.stage .excalidraw .footer-center { display: none !important; }
+.stage.editing { cursor: crosshair; }
+
+.bar {
+  position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 24px);
+  padding: 8px 10px; background: var(--panel); border-radius: 14px; box-shadow: var(--shadow);
+  z-index: 10; overflow: hidden;
+}
+.bar select { font: inherit; font-size: 13px; padding: 6px 8px; border-radius: 8px; border: 1px solid #dee2e6; background: #fff; }
+.boards { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.board-btn {
+  display: flex; align-items: center; gap: 6px; white-space: nowrap;
+  padding: 7px 11px 7px 7px; border: none; border-radius: 9px; background: #f1f3f5; color: var(--ink);
+  font: 600 13px/1 inherit; cursor: pointer;
+}
+.board-btn .num {
+  display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 6px;
+  background: var(--accent); color: #fff; font-size: 12px;
+}
+.board-btn.active { background: #d3f9d8; }
+.board-btn:hover { background: #e9ecef; }
+.controls { display: flex; gap: 4px; align-items: center; padding-left: 8px; border-left: 1px solid #e9ecef; }
+.controls button {
+  min-width: 34px; height: 32px; padding: 0 9px; border: none; border-radius: 8px; background: #f1f3f5;
+  font: 600 14px inherit; cursor: pointer; color: var(--ink);
+}
+.controls button:disabled { opacity: 0.35; cursor: default; }
+.controls button.on { background: #d0ebff; }
+.controls button.rec { color: var(--red); }
+.controls button.swatch { min-width: 22px; width: 22px; height: 22px; padding: 0; border-radius: 50%; background: var(--c); border: 2px solid #fff; box-shadow: 0 0 0 1px #ced4da; }
+.controls button.swatch.on { box-shadow: 0 0 0 2px var(--ink); }
+.controls button.rec.on { background: var(--red); color: #fff; }
+.progress { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--accent); transition: width 0.2s; }
+
+.notes {
+  position: fixed; top: 14px; right: 14px; width: var(--notes-w, 320px); max-height: calc(100vh - 110px); overflow: auto;
+  padding: 14px 16px; background: var(--panel); border-radius: 14px; box-shadow: var(--shadow);
+  font-size: 14px; line-height: 1.5; color: var(--ink); z-index: 10;
+}
+.notes h3 { margin: 0 0 4px; font-size: 15px; }
+.notes .minutes { color: var(--muted); font-size: 12px; margin-bottom: 8px; }
+.notes p { margin: 8px 0; }
+.notes .muted { color: var(--muted); }
+.notes .warn { color: var(--red); }
+.notes details { margin-top: 10px; font-size: 12.5px; color: #495057; }
+.notes ul { padding-left: 18px; margin: 6px 0; }
+.notes kbd { font: 11px ui-monospace, monospace; padding: 1px 5px; border: 1px solid #ced4da; border-radius: 4px; background: #f8f9fa; }
+
+.show-ui {
+  position: fixed; right: 12px; bottom: 12px; width: 36px; height: 36px; border: none; border-radius: 10px;
+  background: var(--panel); box-shadow: var(--shadow); cursor: pointer; opacity: 0.35; z-index: 10;
+}
+.show-ui:hover { opacity: 1; }
+.rec-dot { position: fixed; top: 12px; left: 12px; color: var(--red); font: 700 13px inherit; z-index: 10; }
+.error {
+  position: fixed; top: 14px; left: 50%; transform: translateX(-50%); padding: 10px 14px;
+  background: #fff5f5; color: var(--red); border-radius: 10px; box-shadow: var(--shadow); z-index: 20;
+}
+
+.parts { display: flex; gap: 4px; padding-right: 8px; border-right: 1px solid #e9ecef; }
+.part-btn {
+  white-space: nowrap; padding: 7px 10px; border: none; border-radius: 9px; background: #f1f3f5;
+  font: 600 13px/1 inherit; color: #495057; cursor: pointer;
+}
+.part-btn.active { background: var(--blue); color: #fff; }
+.notes .part-title { color: var(--blue); font-size: 12px; font-weight: 600; margin-bottom: 2px; }
+
+/* ---- эхний хуудас: хөтөлбөр сонгох ---- */
+.home {
+  position: fixed; inset: 0; overflow: auto; padding: 56px 16px; background: var(--bg); color: var(--ink);
+}
+.home header { max-width: 880px; margin: 0 auto 28px; }
+.home h1 { margin: 0 0 6px; font-size: 28px; color: var(--blue); }
+.home header p, .home-muted { margin: 0; color: var(--muted); }
+.home-muted { max-width: 880px; margin: 0 auto; }
+.home-error { max-width: 880px; margin: 0 auto 16px; color: var(--red); }
+.course-grid {
+  max-width: 880px; margin: 0 auto; display: grid; gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+.course-card {
+  display: flex; flex-direction: column; gap: 8px; text-align: left; padding: 18px 20px;
+  border: 1px solid #e9ecef; border-radius: 14px; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  font: inherit; color: var(--ink); cursor: pointer; transition: box-shadow 0.15s, border-color 0.15s;
+}
+.course-card:hover, .course-card:focus-visible { border-color: var(--blue); box-shadow: var(--shadow); outline: none; }
+.course-title { font-size: 17px; font-weight: 700; }
+.course-desc { font-size: 13.5px; color: #495057; }
+.course-count { margin-top: 4px; font-size: 12.5px; font-weight: 600; color: var(--accent); }
+
+.home-btn {
+  white-space: nowrap; padding: 7px 10px; border: none; border-radius: 9px; background: #f1f3f5;
+  font: 600 13px/1 inherit; color: var(--blue); cursor: pointer;
+}
+.home-btn:hover { background: #e7f5ff; }
+
+/* ---- долоо хоногийн жагсаалт ---- */
+.home-back {
+  margin-bottom: 14px; padding: 6px 10px; border: none; border-radius: 8px; background: #f1f3f5;
+  font: 600 13px/1 inherit; color: var(--blue); cursor: pointer;
+}
+.home-back:hover { background: #e7f5ff; }
+.week-list {
+  list-style: none; max-width: 880px; margin: 0 auto; padding: 0; display: grid; gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+}
+.week-card {
+  width: 100%; display: flex; align-items: center; gap: 14px; text-align: left; padding: 12px 14px;
+  border: 1px solid #e9ecef; border-radius: 12px; background: #fff; font: inherit; color: var(--ink); cursor: pointer;
+  transition: box-shadow 0.15s, border-color 0.15s;
+}
+.week-card:hover, .week-card:focus-visible { border-color: var(--blue); box-shadow: var(--shadow); outline: none; }
+.week-num {
+  flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px;
+  background: var(--blue); color: #fff; font-weight: 700; font-size: 16px;
+}
+.week-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.week-label { font-size: 12px; color: var(--muted); }
+.week-topic { font-size: 14.5px; font-weight: 600; }
+
+/* ---- «Хичээл эхлүүлэх» (.controls доторх ▶); танилцуулга тэмдэглэл ---- */
+.notes { transition: opacity 0.8s ease; }
+.notes.fading { opacity: 0; pointer-events: none; }
+.controls button.start { background: var(--accent); color: #fff; }
+.controls button.start:hover { filter: brightness(1.08); }
+.controls button.start.on { background: var(--red); }
+.controls button.start.next { background: var(--blue); }
+
+/* ---- бичлэг: тоолуур, түвшин, анхааруулга, тохиргооны панель ---- */
+.countdown {
+  position: fixed; inset: 0; display: grid; place-items: center; z-index: 30;
+  font: 800 22vh/1 inherit; color: var(--accent); background: rgba(255, 255, 255, 0.55);
+  pointer-events: none; text-shadow: 0 6px 30px rgba(0, 0, 0, 0.18);
+}
+.warn-bar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 25; padding: 8px 14px;
+  background: #fff3bf; color: #7a5c00; font-size: 13px; font-weight: 600; text-align: center;
+}
+.toast {
+  position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%); z-index: 15;
+  padding: 8px 14px; border-radius: 10px; background: #212529; color: #fff; font-size: 13px;
+  box-shadow: var(--shadow); opacity: 0.94;
+}
+.rec-dot.paused { color: var(--blue); }
+.level { display: inline-block; width: 54px; height: 8px; border-radius: 6px; background: #e9ecef; overflow: hidden; }
+.level i { display: block; height: 100%; background: var(--accent); transition: width 0.15s linear; }
+
+.panel {
+  position: fixed; right: 14px; bottom: 78px; width: 320px; z-index: 20;
+  padding: 12px 14px; background: var(--panel); border-radius: 14px; box-shadow: var(--shadow);
+  color: var(--ink); font-size: 13.5px;
+}
+.panel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.panel-x { border: none; background: none; font: inherit; cursor: pointer; color: var(--muted); }
+.panel-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0; }
+.panel-row > span:first-child { color: #495057; }
+.panel-row select { flex: 1; min-width: 0; font: inherit; font-size: 12.5px; padding: 5px 6px; border: 1px solid #dee2e6; border-radius: 8px; background: #fff; }
+.panel-check { justify-content: flex-start; gap: 8px; }
+.panel-bg { display: flex; gap: 6px; }
+.bg-swatch { width: 22px; height: 22px; padding: 0; border-radius: 50%; background: var(--c); border: 2px solid #fff; box-shadow: 0 0 0 1px #ced4da; cursor: pointer; }
+.bg-swatch.on { box-shadow: 0 0 0 2px var(--ink); }
+.panel-actions { display: flex; gap: 8px; margin-top: 10px; }
+.panel-actions button {
+  flex: 1; padding: 7px 8px; border: none; border-radius: 9px; background: #f1f3f5; font: 600 12.5px inherit; cursor: pointer;
+}
+.panel-actions button:hover { background: #e9ecef; }
+.panel-hint { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+
+/* ---- хайлт, үргэлжлүүлэх, явцын тэмдэг ---- */
+.home-search {
+  width: 100%; margin-top: 12px; padding: 10px 12px; border: 1px solid #dee2e6; border-radius: 10px;
+  font: inherit; font-size: 14px; background: #fff; color: var(--ink);
+}
+.home-search:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(25, 113, 194, 0.12); }
+.home-results { max-width: 880px; margin: 0 auto; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.resume-card {
+  display: flex; flex-direction: column; gap: 4px; text-align: left; max-width: 880px; margin: 0 auto 16px;
+  padding: 12px 16px; border: 1px solid var(--accent); border-radius: 12px; background: #ebfbee;
+  font: inherit; color: var(--ink); cursor: pointer;
+}
+.resume-card:hover { box-shadow: var(--shadow); }
+.resume-title { font-weight: 700; color: #2b8a3e; font-size: 13px; }
+.resume-sub { font-size: 13.5px; color: #495057; }
+.week-status { margin-left: auto; font-weight: 700; }
+.week-status.done { color: var(--accent); }
+.week-status.partial { color: #f08c00; }
+.week-card.done { border-color: #b2f2bb; }
+.next-board {
+  margin-top: 10px; padding-top: 8px; border-top: 1px dashed #dee2e6; font-size: 12.5px; color: #495057;
+}
+.next-board strong { color: var(--blue); }
+
+/* ---- мобайл / нарийн дэлгэц ---- */
+@media (max-width: 900px) {
+  .notes {
+    top: auto; bottom: 96px; left: 12px; right: 12px; width: auto; max-height: 46vh; font-size: 13.5px;
+  }
+  .bar {
+    left: 12px; right: 12px; max-width: none; transform: none; flex-wrap: wrap; justify-content: center; row-gap: 6px;
+  }
+  .boards { order: 3; width: 100%; }
+  .panel { left: 12px; right: 12px; width: auto; bottom: 104px; }
+  .toast { bottom: 112px; max-width: calc(100vw - 24px); text-align: center; }
+}
+@media (max-width: 600px) {
+  .controls button { min-width: 42px; height: 40px; font-size: 15px; }
+  .controls button.swatch { min-width: 24px; width: 24px; height: 24px; }
+  .board-btn { padding: 9px 11px 9px 8px; }
+  .notes details { display: none; }        /* товчлолын жагсаалт жижиг дэлгэцэд хэрэггүй */
+  .home { padding: 28px 12px; }
+  .home h1 { font-size: 22px; }
+  .week-list { grid-template-columns: 1fr; }
+  .countdown { font-size: 26vh; }
+}
+.update-bar {
+  position: fixed; left: 50%; bottom: 118px; transform: translateX(-50%); z-index: 22;
+  padding: 9px 16px; border: none; border-radius: 999px; background: var(--blue); color: #fff;
+  font: 600 13px inherit; cursor: pointer; box-shadow: var(--shadow);
+}
+
+/* дутуу тасарсан бичлэгийн анхааруулга, серверт оруулах тохиргоо */
+.warn-bar.interrupted { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center; }
+.warn-bar.interrupted button { padding: 2px 10px; border-radius: 6px; border: 1px solid currentColor; background: transparent; color: inherit; cursor: pointer; }
+.panel-upload { margin: 6px 0; }
+.panel-upload summary { cursor: pointer; font-size: 13px; opacity: .85; }
+.panel-upload input[type='url'], .panel-upload input[type='password'], .panel-upload input[type='number'] { width: 100%; min-width: 0; }
+
+/* сурагчийн горим (watch) */
+.scrub { width: min(260px, 28vw); accent-color: #1971c2; }
+.scrub-time { font-variant-numeric: tabular-nums; font-size: 13px; opacity: .8; white-space: nowrap; }
+.auto-next { display: inline-flex; gap: 4px; align-items: center; font-size: 13px; cursor: pointer; }
+.quiz-link { padding: 4px 10px; border-radius: 6px; border: 1px solid #1971c2; color: #1971c2; text-decoration: none; font-size: 13px; white-space: nowrap; }
+.home-watch { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; margin: 4px 0 10px; cursor: pointer; }
+
+/* DSL панель */
+.dsl-panel { width: min(560px, 94vw); }
+.dsl-text { width: 100%; height: 260px; font: 13px/1.45 ui-monospace, monospace; padding: 8px; border-radius: 6px; border: 1px solid #ced4da; resize: vertical; box-sizing: border-box; }
+.dsl-errors { color: #c92a2a; font-size: 12.5px; margin: 6px 0; padding-left: 18px; }
+.dsl-warnings { color: #e67700; font-size: 12.5px; margin: 6px 0; padding-left: 18px; }

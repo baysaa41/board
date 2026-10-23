@@ -1,0 +1,266 @@
+{
+ "math-analysis-1b/week01": {
+  "id": 7213,
+  "uuid": "740bf1b7-3ea3-4678-bbf5-dc3f05cf6d2d"
+ },
+ "math-analysis-1b/week02": {
+  "id": 7215,
+  "uuid": "0a3125bd-233e-4e55-b0b3-b4ae09072559"
+ },
+ "math-analysis-1b/week03": {
+  "id": 7216,
+  "uuid": "b5058f4a-6da0-4898-92bc-857d90acb210"
+ },
+ "math-analysis-1b/week04": {
+  "id": 7217,
+  "uuid": "572eba64-927a-47c6-b3d3-1a9efdbb5a9e"
+ },
+ "math-analysis-1b/week05": {
+  "id": 7218,
+  "uuid": "24a94ec2-d21e-40c9-8c4e-b9faeca38805"
+ },
+ "math-analysis-1b/week06": {
+  "id": 7219,
+  "uuid": "b29ea379-7c7b-4120-a616-b696ac1042d7"
+ },
+ "math-analysis-1b/week07": {
+  "id": 7220,
+  "uuid": "5cd6de44-d5d4-44ed-b7a6-6db02cee42af"
+ },
+ "math-analysis-1b/week08": {
+  "id": 7221,
+  "uuid": "0fe741c3-d2ac-4759-bffb-2a9f50e1d142"
+ },
+ "math-analysis-1b/week09": {
+  "id": 7222,
+  "uuid": "223324e7-cf4e-43bc-b221-434deaeba51b"
+ },
+ "math-analysis-1b/week10": {
+  "id": 7223,
+  "uuid": "e31001bc-877f-4c9e-9408-6247cc12676b"
+ },
+ "math-analysis-1b/week11": {
+  "id": 7226,
+  "uuid": "f8ebfa1c-bd7f-44c9-af72-0bb77db33e58"
+ },
+ "math-analysis-1b/week12": {
+  "id": 7227,
+  "uuid": "5e58d78c-7101-45b2-b652-dd982ef24664"
+ },
+ "math-analysis-1b/week13": {
+  "id": 7228,
+  "uuid": "9c664ce6-ad2f-4178-9d08-b72ddb215884"
+ },
+ "math-analysis-1b/week14": {
+  "id": 7229,
+  "uuid": "51035af5-c2f7-408f-8488-c202db88f5c9"
+ },
+ "math-analysis-1b/week15": {
+  "id": 7230,
+  "uuid": "152f0b6c-4516-43be-9ac0-f07a3d3d74fc"
+ },
+ "math-analysis-1b/week16": {
+  "id": 7231,
+  "uuid": "ca2a1ea8-68b3-4127-86e6-61a05921a65e"
+ },
+ "olympiad-beginner/week01": {
+  "id": 7656,
+  "uuid": "6c0831d9-f3b3-4b5d-a950-f27968697f58"
+ },
+ "olympiad-beginner/week02": {
+  "id": 7657,
+  "uuid": "9b0efdbd-9ee6-4b43-a06d-f985d3bd4aad"
+ },
+ "olympiad-beginner/week03": {
+  "id": 7658,
+  "uuid": "d400d297-24e1-4b2a-a568-a941b69bad09"
+ },
+ "olympiad-beginner/week04": {
+  "id": 7659,
+  "uuid": "d7d1aff1-6c8f-4a03-bebd-74df457d5b41"
+ },
+ "olympiad-beginner/week05": {
+  "id": 7660,
+  "uuid": "ed5b1def-b4ef-4b9a-a4a1-1c756f907a80"
+ },
+ "olympiad-beginner/week06": {
+  "id": 7661,
+  "uuid": "ca69bbb0-e44d-4d4b-b648-6d189d7c3228"
+ },
+ "olympiad-beginner/week07": {
+  "id": 7662,
+  "uuid": "ffcdb791-3678-4665-bea9-6609cbe9d445"
+ },
+ "olympiad-beginner/week08": {
+  "id": 7663,
+  "uuid": "50faa1bc-af17-442c-b263-5afad1be3010"
+ },
+ "olympiad-beginner/week09": {
+  "id": 7664,
+  "uuid": "32ee56d9-bc0b-486f-a0ce-556648f8d839"
+ },
+ "olympiad-beginner/week10": {
+  "id": 7665,
+  "uuid": "6ce4ff66-cf33-4821-b5eb-911bffaf638b"
+ },
+ "olympiad-beginner/week11": {
+  "id": 7666,
+  "uuid": "700f99b4-8f5a-4952-b04a-10121c9c8e08"
+ },
+ "olympiad-beginner/week12": {
+  "id": 7667,
+  "uuid": "50102bda-0356-4195-94d3-c8b77827ba23"
+ },
+ "olympiad-beginner/week13": {
+  "id": 7668,
+  "uuid": "61088bf5-dd8f-430b-85f5-01d2b7c245e3"
+ },
+ "olympiad-beginner/week14": {
+  "id": 7669,
+  "uuid": "2f3ccf7f-5a43-402d-bf7b-25eb496423f9"
+ },
+ "olympiad-beginner/week15": {
+  "id": 7670,
+  "uuid": "0ca23453-0228-43a3-b48a-f4f22e55898f"
+ },
+ "olympiad-beginner/week16": {
+  "id": 7671,
+  "uuid": "74b17daa-84a9-4a74-8a63-0c9eb468f32b"
+ },
+ "olympiad-beginner/week17": {
+  "id": 7672,
+  "uuid": "ebb7a6d3-ee63-40a6-9f98-d79cb573c6e9"
+ },
+ "olympiad-beginner/week18": {
+  "id": 7673,
+  "uuid": "c6cd7e9e-c205-4790-9ae8-460114b1165e"
+ },
+ "olympiad-beginner/week19": {
+  "id": 7674,
+  "uuid": "6ce2c3e2-730e-40f9-86ad-f5885566b0cc"
+ },
+ "olympiad-beginner/week20": {
+  "id": 7675,
+  "uuid": "eb5fef12-da1a-45af-8e24-70ec376ee8f8"
+ },
+ "olympiad-beginner/week21": {
+  "id": 7676,
+  "uuid": "a692dd4a-aaa2-46c8-9619-565efc5e99ea"
+ },
+ "olympiad-beginner/week22": {
+  "id": 7677,
+  "uuid": "7b047263-c2f6-4031-a7f5-b6c295ae4c1c"
+ },
+ "olympiad-beginner/week23": {
+  "id": 7678,
+  "uuid": "f01354af-687e-405f-9d4e-6104a8cdc142"
+ },
+ "olympiad-beginner/week24": {
+  "id": 7679,
+  "uuid": "f5ae9e5b-9e04-46ac-85ed-98d0ee9131ae"
+ },
+ "olympiad-beginner/week25": {
+  "id": 7680,
+  "uuid": "e5e385bf-5a9d-4958-8e88-c32cd5b72195"
+ },
+ "olympiad-beginner/week26": {
+  "id": 7681,
+  "uuid": "b1968eb7-986a-4d77-b9a9-84894cd20311"
+ },
+ "olympiad-beginner/week27": {
+  "id": 7682,
+  "uuid": "1c58a9ab-ce84-4fb9-b959-2987872fdcda"
+ },
+ "olympiad-beginner/week28": {
+  "id": 7683,
+  "uuid": "995fbdc7-f1ca-4f4b-8e21-6bec7e01a046"
+ },
+ "olympiad-beginner/week29": {
+  "id": 7684,
+  "uuid": "0cdfb59f-47a1-4d2b-b683-bef360ecd7e9"
+ },
+ "olympiad-beginner/week30": {
+  "id": 7685,
+  "uuid": "e716ce9c-6970-4e34-8e88-5d1cee86127e"
+ },
+ "olympiad-beginner/week31": {
+  "id": 7686,
+  "uuid": "bf5373fa-8d0b-4aec-b871-38d4641c4784"
+ },
+ "olympiad-beginner/week32": {
+  "id": 7687,
+  "uuid": "98492692-44c5-40f2-a97b-c4db02541f1e"
+ },
+ "olympiad-beginner/week33": {
+  "id": 7688,
+  "uuid": "231cb4b3-ffcb-4999-80a1-95d70d4eb10a"
+ },
+ "olympiad-beginner/week34": {
+  "id": 7689,
+  "uuid": "2e018383-2977-4d41-b9c2-f51326e1d664"
+ },
+ "philosophy/week01": {
+  "id": 7212,
+  "uuid": "7f3858e3-8a8f-4528-b4b2-2446bd669404"
+ },
+ "philosophy/week02": {
+  "id": 7232,
+  "uuid": "6b0f9571-4f10-4ab1-ad53-855ea61603cc"
+ },
+ "philosophy/week03": {
+  "id": 7233,
+  "uuid": "b6b23465-1039-46c2-a40c-884e5724d9c3"
+ },
+ "philosophy/week04": {
+  "id": 7234,
+  "uuid": "62b8042b-c5bb-490f-a764-a13de6519733"
+ },
+ "philosophy/week05": {
+  "id": 7235,
+  "uuid": "b1d06037-1907-4a76-9c9a-0831b742a5d7"
+ },
+ "philosophy/week06": {
+  "id": 7236,
+  "uuid": "57c63311-92ad-42c3-a9fc-99b33f993963"
+ },
+ "philosophy/week07": {
+  "id": 7237,
+  "uuid": "61ed0809-a77d-4faa-9f4c-3addb663222a"
+ },
+ "philosophy/week08": {
+  "id": 7238,
+  "uuid": "c1e5ce54-4ef7-4609-8638-8caefdd6769a"
+ },
+ "philosophy/week09": {
+  "id": 7239,
+  "uuid": "3e52aa4d-b8e2-43a1-a741-0e93364899f7"
+ },
+ "philosophy/week10": {
+  "id": 7240,
+  "uuid": "389acd3a-9c36-49a8-a9f2-88c95284e0ba"
+ },
+ "philosophy/week11": {
+  "id": 7241,
+  "uuid": "68ed8188-3ef7-475e-a9fa-615b9ee36e3d"
+ },
+ "philosophy/week12": {
+  "id": 7242,
+  "uuid": "9c3c4448-5b2e-49df-bced-2fdbb125f4b5"
+ },
+ "philosophy/week13": {
+  "id": 7243,
+  "uuid": "127c9967-4e4c-4fe3-8a87-5b7365b505b6"
+ },
+ "philosophy/week14": {
+  "id": 7244,
+  "uuid": "62219d20-abd1-4165-87f0-4ceb881163f8"
+ },
+ "philosophy/week15": {
+  "id": 7245,
+  "uuid": "33d0b1fa-e0ca-4063-9f64-b241f91db1ee"
+ },
+ "philosophy/week16": {
+  "id": 7246,
+  "uuid": "36e1b485-e916-4b79-b401-b7d37f86b4a7"
+ }
+}
