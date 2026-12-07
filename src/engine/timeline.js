@@ -2,7 +2,7 @@
 // Replay (сурагчийн горим) — гулсуураар урагш/хойш шилжүүлэх, дундаас нь тоглуулахад ашиглана.
 // player.js-ийн `play()`-тэй ижил хурд/завсар/seed/id тооцоолол — ингэснээр дүрс яг ижил.
 import { planBoard } from './plan.js';
-import { freedraw, keysFor, resample, slotDraw, slotWait, strokeSpeed } from './elements.js';
+import { IMAGE_FADE_MS, freedraw, imageElement, isDrawable, keysFor, resample, slotDraw, slotWait, strokeSpeed } from './elements.js';
 
 export class TimelineRenderer {
   /**
@@ -13,13 +13,19 @@ export class TimelineRenderer {
     const items = planBoard(board, lesson);
     const baseSpeed = board.speed ?? speed;
     const gapS = (board.gap ?? gap) / 1000;
-    const count = items.filter(it => it.kind === 'stroke').length;
+    const count = items.filter(isDrawable).length;
     const keys = keysFor(count);
     this.boardId = board.id;
     this.strokes = [];
     let t = 0, k = 0, seed = board.id * 1000;
     for (const it of items) {
       if (it.kind === 'pause') { t += it.ms / 1000; continue; }
+      if (it.kind === 'image') {                                              // зураг: шууд гарч ирнэ
+        const s = ++seed;
+        const fade = IMAGE_FADE_MS / 1000;                                    // fade-in
+        this.strokes.push({ start: t, drawEnd: t + fade, full: imageElement(it, s, keys[k], `b${board.id}-${k}`), index: k, sticky: false, image: true });
+        k++; t += fade + gapS; continue;
+      }
       const pts = resample(it.points);
       let draw, wait = gapS;
       if (it.sticky) { draw = 0; wait = 0; }                                  // огноо: шууд харагдана
@@ -46,6 +52,11 @@ export class TimelineRenderer {
       if (st.sticky) { out.push(st.full); continue; }                         // огноо: үргэлж харагдана
       if (st.start > x) continue;
       if (x >= st.drawEnd) { out.push(st.full); continue; }
+      if (st.image) {                                                          // fade-in-ий дунд
+        const op = Math.max(1, Math.round(((x - st.start) / (st.drawEnd - st.start)) * 100));
+        out.push({ ...st.full, opacity: op, version: 2 + Math.floor(x * 60) });
+        continue;
+      }
       const shown = Math.min(st.pts.length, Math.max(2, 1 + Math.floor((x - st.start) * st.pps)));
       out.push(freedraw(st.pts.slice(0, shown), st.color, st.width, st.seed, st.key, 2 + Math.floor(x * 60), `b${this.boardId}-${st.index}`));
     }

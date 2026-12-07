@@ -6,7 +6,7 @@ export const SCHEMA_VERSION = 1;
 /** dispatcher-ийн таних алхмууд (plan.js-ийн дараалалтай нийцнэ) */
 export const STEP_KEYS = [
   'pen', 'pause', 'header', 'write', 'frac', 'lines', 'box', 'ellipse',
-  'arrow', 'rabbit', 'vline', 'hline', 'line', 'dot', 'dots', 'grid', 'stroke',
+  'arrow', 'rabbit', 'vline', 'hline', 'line', 'dot', 'dots', 'grid', 'stroke', 'image',
 ];
 
 /** Алхмын «чимэглэл» талбарууд — dispatcher-ийн түлхүүр биш */
@@ -85,6 +85,15 @@ function checkStep(step, where, errors) {
         errors.push(`${where}: line нь ≥2 цэгийн массив байх ёстой`);
       }
       break;
+    case 'image': {
+      // {"image": {"src": "data:image/png;base64,…", "at": [x, y], "w": 240, "h": 240}} — шууд (зурахгүй) гарч ирнэ
+      const s = v;
+      if (!s || typeof s !== 'object') { errors.push(`${where}: image нь объект байх ёстой`); break; }
+      if (typeof s.src !== 'string' || !/^data:image\/(png|jpeg|svg\+xml);base64,/.test(s.src)) errors.push(`${where}: image.src нь data:image/png|jpeg|svg+xml;base64 URL байх ёстой`);
+      if (!isPoint(s.at)) errors.push(`${where}: image.at нь [x, y] байх ёстой`);
+      if (!isNum(s.w) || s.w <= 0 || !isNum(s.h) || s.h <= 0) errors.push(`${where}: image.w, image.h нь эерэг тоо байх ёстой`);
+      break;
+    }
     case 'stroke': {
       const s = v;
       if (!s || typeof s !== 'object') { errors.push(`${where}: stroke нь объект байх ёстой`); break; }

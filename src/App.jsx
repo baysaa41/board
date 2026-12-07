@@ -16,7 +16,9 @@ import { makeLesson, sceneToSteps } from './capture.js';
 import { devSaveAvailable, saveLessonToRepo } from './dev-save.js';
 import { setupPwa } from './pwa.js';
 import { Narrator, audioUrl } from './narration.js';
-import { buildUploadForm, formatDuration, uploadConfigured, uploadRecording } from './uploader.js';
+import { buildUploadForm, formatDuration, uploadRecording } from './uploader.js';
+import { useAuth } from './AuthContext.jsx';
+import { PUBLIC_COURSE, getToken, isAuthenticated, isPublicState, ssoLoginUrl } from './auth.js';
 import Home, { Weeks } from './Home.jsx';
 
 const BG = DEFAULT_BG;
@@ -56,6 +58,7 @@ const fmtTime = ms => {
 
 // ---- эхний хуудас: хөтөлбөр сонгох → самбарын хуудас (зөвхөн тухайн хөтөлбөрийн хичээлүүд) ----
 export default function App() {
+  const { user, logout } = useAuth();
   const [course, setCourse] = useState(courseFromUrl());
   const [lessonSel, setLessonSel] = useState(lessonFromUrl()); // сонгосон долоо хоног (байхгүй бол жагсаалт)
   const [index, setIndex] = useState(null);
@@ -88,6 +91,14 @@ export default function App() {
 
   // хуудас солих: хөтөлбөр (id) → долоо хоног (path); null бол өмнөх түвшин
   const go = useCallback((id, path = null, extra = {}) => {
+    // Үндсэн хуудас, долоо хоногийн жагсаалт, promo хичээл нэвтрэлтгүй; бусад хөтөлбөрийн
+    // хичээлийг нээхэд MathMinds нэвтрэлт рүү явуулна.
+    if (id && !isAuthenticated() && !isPublicState({ course: id, lesson: path })) {
+      const target = new URL(location.href);
+      target.search = buildSearch({ course: id, lesson: path, watch: readState().watch, ...extra });
+      location.assign(ssoLoginUrl(target.toString()));
+      return;
+    }
     const url = new URL(location.href);
     url.search = buildSearch({ course: id, lesson: path, watch: readState().watch, ...extra });
     history.pushState(null, '', url);
@@ -97,6 +108,21 @@ export default function App() {
 
   const lessons = useMemo(() => (index || []).filter(l => courseOf(l.path) === course), [index, course]);
   const meta = courses?.find(c => c.id === course);
+
+  // AuthGate анх ачаалахад шалгадаг; энэ нь апп доторх шилжилтийг хамгаална.
+  const needsLogin = !!course && !isAuthenticated() && !isPublicState({ course, lesson: lessonSel });
+  useEffect(() => {
+    if (needsLogin) location.replace(ssoLoginUrl(location.href));
+  }, [needsLogin]);
+
+  if (needsLogin) {
+    return (
+      <div className="auth-gate">
+        <div className="auth-spinner" aria-hidden />
+        <p>Нэвтрэх хуудас руу шилжиж байна…</p>
+      </div>
+    );
+  }
 
   if (!course || (index && !lessons.length)) {
     return (
@@ -109,6 +135,9 @@ export default function App() {
         interrupted={getActiveRecording()}
         onResume={r => go(r.course, r.lesson, { part: r.part, board: r.board })}
         onOpen={(courseId, path) => go(courseId, path)}
+        user={user}
+        onLogin={() => location.assign(ssoLoginUrl(location.href))}
+        onLogout={logout}
       />
     );
   }
@@ -119,6 +148,7 @@ export default function App() {
         course={meta || { title: course }}
         lessons={lessons}
         onPick={path => go(course, path)}
+        guest={!user && course !== PUBLIC_COURSE}
         onBack={() => go(null)}
         statusOf={lessonStatus}
       />
@@ -682,7 +712,10 @@ function BoardPage({ course, courseTitle, lessons, onHome }) {
 
     // Серверт оруулах (тохируулсан бол) — ClubVideo (нийтлэгдээгүй) үүснэ
     const cfg = settingsRef.current;
-    if (uploadConfigured(cfg)) {
+    // Token талбар хоосон бол нэвтэрсэн MathMinds хэрэглэгчийн токеныг ашиглана.
+    const uploadToken = cfg.uploadToken || getToken();
+    const uploadReady = !!(cfg.uploadUrl && cfg.uploadClub && uploadToken);
+    if (uploadReady) {
       try {
         const file = out.blob || (out.handle ? await out.handle.getFile() : null);
         if (file?.size) {
@@ -693,7 +726,7 @@ function BoardPage({ course, courseTitle, lessons, onHome }) {
             duration: formatDuration(out.seconds),
             description: `Самбар апп: ${lessonPathRef.current || ''}`,
           });
-          await uploadRecording({ url: cfg.uploadUrl, token: cfg.uploadToken, form, onProgress: p => setUpload({ pct: p, name }) });
+          await uploadRecording({ url: cfg.uploadUrl, token: uploadToken, form, onProgress: p => setUpload({ pct: p, name }) });
           setRec(s => ({ ...s, saved: 'Серверт оруулагдав (нийтлэгдээгүй — клубын видеонд харагдана)' }));
         }
       } catch (e) {

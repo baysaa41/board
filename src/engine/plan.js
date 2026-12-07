@@ -239,6 +239,12 @@ export function planBoard(board, lesson = {}) {
       }
       continue;
     }
+    if (step.image) {
+      // Зураг (жишээ нь QR): гар чичрэлтгүй, хөдөлгөөнгүй шууд гарч ирнэ. random/pen хөндөхгүй.
+      const im = step.image;
+      items.push({ kind: 'image', src: im.src, x: im.at[0], y: im.at[1], w: im.w, h: im.h });
+      continue;
+    }
     if (step.dot) { dot(...step.dot); continue; }
     if (step.dots) { step.dots.forEach(p => dot(...p)); continue; }
     if (step.grid) { grid(step.grid); continue; }

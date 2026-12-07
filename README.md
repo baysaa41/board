@@ -24,6 +24,20 @@ npm run glyph-report        # фонтын хамрах хүрээ: GLYPHS vs б
 node scripts/preview.mjs olympiad-beginner/week01 preview   # самбаруудыг SVG болгож харах
 ```
 
+## Нэвтрэлт (MathMinds SSO) — 2026-10-23
+
+- Бүх хөтөлбөр MathMinds-ийн нэвтрэлт шаардана; зөвхөн **Сурталчилгаа** (`promo`) хөтөлбөр нээлттэй.
+- Урсгал: board → `https://mathminds.club/board-sso?return=<board URL>` → (нэвтрээгүй бол login) →
+  one-time код `#sso=…` → `POST /users/api/board-sso/exchange/` → MathMinds JWT.
+- Токен `localStorage`-ийн `board:auth` (access, refresh, user). `src/auth.js` нь Bearer header,
+  401 үед refresh хийнэ. `src/AuthGate.jsx` бүх аппыг хамгаална.
+- «Гарах» → `https://mathminds.club/board-logout` — MathMinds-ийн session-ыг ч устгана
+  (эсрэг тохиолдолд SSO шууд дахин нэвтрүүлнэ).
+- Env: `VITE_MATHMINDS_URL` (анхдагч `https://mathminds.club`), `VITE_API_BASE_URL`
+  (анхдагч `https://api.mathminds.club`). Dev утгууд `.env.development`-д.
+- Backend: `users/api/board-sso/code/` (IsAuthenticated) ба `board-sso/exchange/`
+  (AllowAny, 120 секундын one-time code, Redis). CORS-д `https://board.mathminds.club` нэмэгдсэн.
+
 ## Ашиглах (багш)
 
 Урсгал: **хөтөлбөр** сонгох (`public/lessons/courses.json`) → тухайн хөтөлбөрийн **долоо хоногийн жагсаалт**аас сонгох →

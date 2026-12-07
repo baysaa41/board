@@ -67,6 +67,8 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: './src/test/setup.js',
     css: true,
+    // App-ийн анхны import хүнд (Excalidraw, engine) — ачаалалтай машинд 5с хүрэхгүй.
+    testTimeout: 30000,
     include: ['src/**/*.{test,spec}.{js,jsx}', 'scripts/**/*.test.mjs'],
   },
 });

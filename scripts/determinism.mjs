@@ -18,6 +18,8 @@ export function hashAll() {
       for (const it of planBoard(board, lesson)) {
         h.update(it.kind === 'pause'
           ? `p${it.ms}|`
+          : it.kind === 'image'
+          ? `i${it.x},${it.y},${it.w},${it.h},${it.src.length}|`
           : `s${it.color}|${it.width}|${it.points.map(p => `${p[0].toFixed(2)},${p[1].toFixed(2)}`).join(';')}|${it.slot ? `t${it.slot.toFixed(1)}|` : ''}`);
       }
       h.update(`#${board.id}`);

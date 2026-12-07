@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
 import { readState, writeState } from './url.js';
+import { PUBLIC_COURSE as PROMO } from './auth.js';
 
 // Эхний хуудас: хөтөлбөр сонгох (+ хайлт, «үргэлжлүүлэх»).
-export default function Home({ courses, error, onPick, index, resume, onResume, onOpen, interrupted = null }) {
+export default function Home({ courses, error, onPick, index, resume, onResume, onOpen, interrupted = null, user = null, onLogin, onLogout }) {
   const [q, setQ] = useState('');
   const [watch, setWatch] = useState(() => readState().watch);
   const query = q.trim().toLowerCase();
@@ -19,9 +20,30 @@ export default function Home({ courses, error, onPick, index, resume, onResume, 
       });
   }, [index, query]);
 
+  // Сурталчилгаа: бусад хөтөлбөрөөс тусад нь, хамгийн дээр (Cup эхэнд)
+  const promos = useMemo(() => (index || [])
+    .filter(l => l.path.split('/')[0] === PROMO)
+    .sort((a, b) => a.path.localeCompare(b.path))
+    .map(l => {
+      const [, kicker = '', ...rest] = l.title.split(' · ');
+      return { path: l.path, kicker: kicker === 'Cup' ? 'Тэмцээн · бүртгэл нээлттэй' : `Жишээ хичээл · ${kicker}`, topic: rest.join(' · ') || l.title };
+    }), [index]);
+
   return (
     <main className="home">
       <header>
+        <div className="home-auth">
+          {user ? (
+            <>
+              <span className="home-user" title={user.email || user.username}>
+                👤 {user.first_name || user.username}
+              </span>
+              <button className="home-auth-btn" onClick={onLogout}>Гарах</button>
+            </>
+          ) : (
+            <button className="home-auth-btn" onClick={onLogin}>MathMinds-ээр нэвтрэх</button>
+          )}
+        </div>
         <h1>MathMinds Самбар</h1>
         <p>Хөтөлбөрөө сонгоно уу</p>
         <label className="home-watch" title="Бичлэг/засвар байхгүй, гулсуураар урагш хойш шилжүүлж үзэх">
@@ -68,9 +90,28 @@ export default function Home({ courses, error, onPick, index, resume, onResume, 
               </span>
             </button>
           )}
+          {promos.length > 0 && (
+            <section className="promo-section" aria-label="Сурталчилгаа">
+              {promos.map((p, i) => (
+                <button
+                  key={p.path}
+                  className={`promo-card${i === 0 ? ' featured' : ''}`}
+                  onClick={() => onOpen?.(PROMO, p.path)}
+                >
+                  <span className="promo-play" aria-hidden>▶</span>
+                  <span className="promo-text">
+                    <span className="promo-kicker">{p.kicker}</span>
+                    <span className="promo-title">{p.topic}</span>
+                    {i === 0 && <span className="promo-sub">Нэвтрэхгүйгээр үзнэ · дуутай</span>}
+                  </span>
+                </button>
+              ))}
+            </section>
+          )}
           {!courses && !error && <p className="home-muted">Ачаалж байна…</p>}
+          {courses?.length > 0 && <h2 className="home-section">Хөтөлбөрүүд</h2>}
           <div className="course-grid">
-            {courses?.map(c => (
+            {courses?.filter(c => c.id !== PROMO).map(c => (
               <button key={c.id} className="course-card" onClick={() => onPick(c.id)}>
                 <span className="course-title">{c.title}</span>
                 {c.description && <span className="course-desc">{c.description}</span>}
@@ -85,7 +126,7 @@ export default function Home({ courses, error, onPick, index, resume, onResume, 
 }
 
 // Хоёр дахь хуудас: сонгосон хөтөлбөрийн долоо хоногийн жагсаалт → самбар (+ хайлт, явцын ✓)
-export function Weeks({ course, lessons, onPick, onBack, statusOf }) {
+export function Weeks({ course, lessons, onPick, onBack, statusOf, guest = false }) {
   const [q, setQ] = useState('');
   const query = q.trim().toLowerCase();
   const shown = query ? lessons.filter(l => l.title.toLowerCase().includes(query)) : lessons;
@@ -95,7 +136,7 @@ export function Weeks({ course, lessons, onPick, onBack, statusOf }) {
       <header>
         <button className="home-back" onClick={onBack}>← Хөтөлбөрүүд</button>
         <h1>{course?.title}</h1>
-        <p>Долоо хоногоо сонгоно уу</p>
+        <p>Долоо хоногоо сонгоно уу{guest && ' · хичээлийг үзэхэд MathMinds-ээр нэвтэрнэ'}</p>
         <input
           className="home-search"
           type="search"

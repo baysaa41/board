@@ -4,6 +4,46 @@ import { generateNKeysBetween } from 'fractional-indexing';
 import { planBoard } from './plan.js';
 
 let uid = 0;
+
+// Зургийн файлууд: fileId → dataURL (Excalidraw-д api.addFiles()-аар бүртгэнэ)
+const IMAGE_FILES = new Map();
+function hashStr(s) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  return h.toString(36);
+}
+const mimeOf = src => (src.match(/^data:([^;]+);/) || [])[1] || 'image/png';
+
+/** Зураг гарч ирэх fade-in хугацаа (мс, 1× хурдад) */
+export const IMAGE_FADE_MS = 800;
+
+/** plan-ий `image` item → Excalidraw image элемент (файлыг IMAGE_FILES-д бүртгэнэ). */
+export function imageElement(it, seed, index, id = null) {
+  const fileId = `f${hashStr(it.src)}${it.src.length.toString(36)}`;
+  if (!IMAGE_FILES.has(fileId)) IMAGE_FILES.set(fileId, it.src);
+  return {
+    id: id ?? newId(), type: 'image', x: it.x, y: it.y, width: it.w, height: it.h, angle: 0,
+    strokeColor: 'transparent', backgroundColor: 'transparent', fillStyle: 'solid', strokeWidth: 1,
+    strokeStyle: 'solid', roughness: 0, opacity: 100, groupIds: [], frameId: null, roundness: null,
+    seed, version: 1, versionNonce: seed + 1, index, isDeleted: false, boundElements: null,
+    updated: Date.now(), link: null, locked: false,
+    status: 'saved', fileId, scale: [1, 1], crop: null,
+  };
+}
+
+/** Элементүүдэд хэрэгтэй зургийн файлууд (Excalidraw BinaryFiles). `skip` — аль хэдийн нэмсэн id-ууд. */
+export function filesFor(elements, skip = null) {
+  const out = {};
+  for (const el of elements) {
+    if (el.type !== 'image' || (skip && skip.has(el.fileId))) continue;
+    const dataURL = IMAGE_FILES.get(el.fileId);
+    if (dataURL) out[el.fileId] = { id: el.fileId, dataURL, mimeType: mimeOf(dataURL), created: 0 };
+  }
+  return out;
+}
+
+/** plan item-ийг элемент болгох (зураас эсвэл зураг). */
+export const isDrawable = it => it.kind === 'stroke' || it.kind === 'image';
 const newId = () => `hw-${Date.now().toString(36)}-${(uid++).toString(36)}`;
 
 /**
@@ -75,10 +115,12 @@ export const keysFor = n => generateNKeysBetween(null, null, Math.max(1, n));
  * ижил seed/id/дараалал (тест, SVG/PDF экспорт, «шууд харуулах» горимд).
  */
 export function buildBoardElements(board, lesson) {
-  const strokes = planBoard(board, lesson).filter(it => it.kind === 'stroke');
+  const strokes = planBoard(board, lesson).filter(isDrawable);
   const keys = keysFor(strokes.length);
   let seed = board.id * 1000;
-  return strokes.map((it, k) => freedraw(resample(it.points), it.color, it.width, ++seed, keys[k], 1, `b${board.id}-${k}`));
+  return strokes.map((it, k) => (it.kind === 'image'
+    ? imageElement(it, ++seed, keys[k], `b${board.id}-${k}`)
+    : freedraw(resample(it.points), it.color, it.width, ++seed, keys[k], 1, `b${board.id}-${k}`)));
 }
 
 /**

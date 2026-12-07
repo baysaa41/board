@@ -3,7 +3,7 @@
 // Элемент үүсгэх цэвэр функцууд нь `elements.js`-д (тест/экспортод тусдаа).
 import { CaptureUpdateAction } from '@excalidraw/excalidraw';
 import { planBoard } from './plan.js';
-import { buildBoardElements, freedraw, keysFor, resample, slotSpeed, slotWait, strokeSpeed } from './elements.js';
+import { IMAGE_FADE_MS, buildBoardElements, filesFor, freedraw, imageElement, isDrawable, keysFor, resample, slotSpeed, slotWait, strokeSpeed } from './elements.js';
 import { TimelineRenderer } from './timeline.js';
 import { fitScale } from '../narration.js';
 
@@ -35,6 +35,10 @@ export class BoardPlayer {
   // Дууссан зураасны объектуудыг дахин үүсгэхгүй (Excalidraw хэлбэрийг нь cache-лдэг);
   // зөвхөн бичигдэж буй зураас кадр бүрд шинэ хувилбараар солигдоно.
   _set(elements) {
+    // зураг (QR г.м.) байвал файлыг нь эхлээд бүртгэнэ (нэг удаа)
+    this.files ??= new Set();
+    const files = Object.values(filesFor(elements, this.files));
+    if (files.length) { this.api.addFiles?.(files); files.forEach(f => this.files.add(f.id)); }
     this.api.updateScene({ elements, captureUpdate: CaptureUpdateAction.NEVER });
   }
 
@@ -86,15 +90,16 @@ export class BoardPlayer {
     // Самбарын JSON-оос хурд/завсрыг дарж болно (жижиг/нягт самбарт хэрэгтэй)
     const baseSpeed = board.speed ?? this.base.speed;
     const gap = board.gap ?? this.base.gap;
-    const keys = keysFor(items.filter(it => it.kind === 'stroke').length);
+    const keys = keysFor(items.filter(isDrawable).length);
     let k = 0;
     // Огнооны (sticky) зураасууд арилгалгүй, шууд харагдана; бусад нь хөдөлгөөнтэй зурагдана
     const done = [];
     {
       let sd = board.id * 1000, kk = 0;
       for (const it of items) {
-        if (it.kind !== 'stroke') continue;
+        if (!isDrawable(it)) continue;
         const s0 = ++sd, key0 = keys[kk++];
+        if (it.kind === 'image') continue;
         if (it.sticky) done.push(freedraw(resample(it.points), it.color, it.width, s0, key0, 1));
       }
     }
@@ -112,6 +117,26 @@ export class BoardPlayer {
           left -= 50;
           if (!(await this._waitWhilePaused(token))) return false;
         }
+        continue;
+      }
+      if (it.kind === 'image') {
+        // fade-in: тунгалагаас бүрэн харагдах хүртэл (түр зогсоох/хурдыг дагана)
+        const s = ++seed, key = keys[k++], id = `img-${board.id}-${k}`;
+        const base = imageElement(it, s, key, id);
+        let v = 1, el = 0, last = performance.now();
+        while (el < IMAGE_FADE_MS) {
+          await frame();
+          if (!(await this._waitWhilePaused(token))) return false;
+          const now = performance.now();
+          el += Math.min(document.hidden ? 1000 : 64, now - last) * this.speedUp;
+          last = now;
+          const op = Math.max(1, Math.min(100, Math.round((el / IMAGE_FADE_MS) * 100)));
+          this._set([...done, { ...base, opacity: op, version: ++v, versionNonce: s + v }]);
+        }
+        done.push({ ...base, opacity: 100, version: ++v, versionNonce: s + v });
+        this._set([...done]);
+        this._emit({ board: board.id, progress: (i + 1) / total });
+        await sleep(gap / this.speedUp);
         continue;
       }
       const pts = resample(it.points);

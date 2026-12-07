@@ -1,14 +1,17 @@
 // Самбарыг SVG/PNG болгож татах, бүх самбарыг нэг хэвлэх цонхноос PDF болгох.
 // Жинхэнэ canvas-ыг дахин тоглуулахгүй: buildBoardElements() нь ижил тогтвортой дүрс үүсгэнэ.
 import { exportToSvg } from '@excalidraw/excalidraw';
-import { buildBoardElements } from './engine/elements.js';
+import { buildBoardElements, filesFor } from './engine/elements.js';
 import { VIEW } from './engine/view.js';
 
-const exportOpts = (board, lesson, bg) => ({
-  elements: buildBoardElements(board, lesson),
-  appState: { exportBackground: true, viewBackgroundColor: bg, exportWithDarkMode: false },
-  files: {},
-});
+const exportOpts = (board, lesson, bg) => {
+  const elements = buildBoardElements(board, lesson);
+  return {
+    elements,
+    appState: { exportBackground: true, viewBackgroundColor: bg, exportWithDarkMode: false },
+    files: filesFor(elements),
+  };
+};
 
 /** Нэг самбарыг SVG текст болгоно. */
 export async function boardSvg(board, lesson, bg) {

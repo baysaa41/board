@@ -34,6 +34,9 @@ const lesson = {
 };
 
 beforeEach(() => {
+  // App нь AuthGate-гүйгээр render хийгддэг тул нэвтэрсэн төлөвийг шууд тавина.
+  localStorage.setItem('board:auth', JSON.stringify({ access: 'test-token', user: { username: 'test' } }));
+  history.replaceState(null, '', '/');
   global.fetch = vi.fn(async url => {
     const u = String(url);
     if (u.includes('index.json')) return { ok: true, json: async () => [{ path: 'philosophy/week01', title: lesson.title }] };

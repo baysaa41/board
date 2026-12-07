@@ -86,14 +86,14 @@ export default function SettingsPanel({ open, settings, onChange, mics = [], onR
         </label>
         <label className="panel-row">
           <span>Token</span>
-          <input type="password" value={settings.uploadToken} autoComplete="off" placeholder="JWT access token"
+          <input type="password" value={settings.uploadToken} autoComplete="off" placeholder="Хоосон бол MathMinds нэвтрэлт"
             onChange={e => onChange({ uploadToken: e.target.value.trim() })} />
         </label>
         <label className="panel-row">
           <span>Клуб ID</span>
           <input type="number" min="1" value={settings.uploadClub} onChange={e => onChange({ uploadClub: e.target.value })} />
         </label>
-        <p className="panel-hint">Бичлэг дууссаны дараа автоматаар S3 руу орж, <b>нийтлэгдээгүй</b> клубын видео болно.</p>
+        <p className="panel-hint">Token хоосон бол нэвтэрсэн MathMinds хэрэглэгчийн токеныг ашиглана. Бичлэг дууссаны дараа автоматаар S3 руу орж, <b>нийтлэгдээгүй</b> клубын видео болно.</p>
       </details>
 
       <div className="panel-actions">

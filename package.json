@@ -8,6 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "check": "node scripts/check-lessons.mjs",
+    "audio:export": "node scripts/audio-text.mjs export",
+    "audio:import": "node scripts/audio-text.mjs import",
     "test": "vitest",
     "test:run": "vitest run",
     "check:all": "node scripts/check-all.mjs",
