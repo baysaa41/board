@@ -651,8 +651,10 @@ function BoardPage({ course, courseTitle, lessons, onHome }) {
       } catch { /* цуцалсан → санах ойд бичээд татна */ }
     }
     const q = QUALITIES[settings.quality] || QUALITIES['1080p'];
+    // самбарын дуу (narration)-г бичлэгт шууд нэгтгэнэ — микрофонгүй ч бичигдэнэ
+    const mix = settings.narration !== false ? getNarrator().mix : null;
     const res = await recRef.current.start({
-      audio: settings.audioSource !== 'none', deviceId: settings.micDeviceId, fileHandle,
+      audio: settings.audioSource !== 'none', deviceId: settings.micDeviceId, fileHandle, mix,
       width: q.width, height: q.height, fps: q.fps, videoBitsPerSecond: q.videoBitsPerSecond,
     });
     recNameRef.current = name;
@@ -683,6 +685,15 @@ function BoardPage({ course, courseTitle, lessons, onHome }) {
       setRec(s => ({ ...s, on: false, paused: false, elapsed: 0, level: 0, note: '', saved: 'Take устгагдав' }));
       return out;
     }
+    // Видеог ЭХЭЛЖ татна: Chrome нэг хуудаснаас дараалсан олон татан авалтыг («multiple downloads»)
+    // хааж болдог тул хамгийн чухал файл нь эхэнд байх ёстой. Дараа нь бүлэг, субтитр.
+    let saved = '';
+    if (out.blob?.size) {
+      downloadBlob(out.blob, name);
+      saved = out.chapters?.length ? 'видео + бүлэг (vtt/txt) татагдав' : 'видео татагдав';
+    } else if (out.handle) {
+      saved = `${out.handle.name} руу бичигдэв${out.chapters?.length ? ' · бүлэг татагдав' : ''}`;
+    }
     if (out.chapters?.length) {
       downloadText(toVtt(out.chapters), chaptersFilename(name, 'vtt'));
       downloadText(toChapterList(out.chapters), chaptersFilename(name, 'txt'));
@@ -694,13 +705,6 @@ function BoardPage({ course, courseTitle, lessons, onHome }) {
       const byId = new Map(boardsRef.current.map(b => [b.id, lessonAutoplayRef.current ? { ...b, notes: b.subtitle || '' } : b]));
       subtitles = cuesToVtt(buildCues(segmentsFromChapters(out.chapters, out.seconds || 0, byId)));
       if (subtitles) downloadText(subtitles, subtitlesFilename(name));
-    }
-    let saved = '';
-    if (out.blob?.size) {
-      downloadBlob(out.blob, name);
-      saved = out.chapters?.length ? 'видео + бүлэг (vtt/txt) татагдав' : 'видео татагдав';
-    } else if (out.handle) {
-      saved = `${out.handle.name} руу бичигдэв${out.chapters?.length ? ' · бүлэг татагдав' : ''}`;
     }
     if (subtitles) saved += ' · субтитр';
     // аль самбарууд бичигдсэнийг тэмдэглэнэ (долоо хоногийн жагсаалтад ✓)
