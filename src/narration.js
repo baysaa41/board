@@ -113,7 +113,7 @@ export function fitScale(drawSeconds, audioSeconds) {
  * @param tl TimelineRenderer ({strokes: [{start, drawEnd, sticky, cue}], total})
  * @returns {{segs, toDraw: (audio: number) => number, toAudio: (draw: number) => number}}
  */
-export function cueWarp(tl, audioSeconds, { min = 0.8, max = 3, fill = 0.95 } = {}) {
+export function cueWarp(tl, audioSeconds, { min = 0.8, max = tl.cueMax || 3, fill = 0.95 } = {}) {
   const groups = [];
   for (const s of tl.strokes) {
     if (s.sticky) continue;

@@ -42,6 +42,7 @@ export class TimelineRenderer {
       t += draw + wait;
     }
     this.total = t;
+    this.cueMax = board.cueMax; // энэ самбарын зурах дээд хурд (нягт хүснэгтэд)
     /** Дууны цагийн тэмдэгтэй (`cue`) самбар уу? */
     this.cued = this.strokes.some(s => s.cue !== undefined);
   }
