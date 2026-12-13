@@ -162,8 +162,13 @@ export function planBoard(board, lesson = {}) {
 
   // `time` (мс) — алхмын зураас(ууд)-ын «үүр»: зураас эхэлснээс дараагийн зураас эхлэх хүртэлх хугацаа.
   // Зөвхөн `slot` талбар нэмнэ (random/pen хөндөхгүй) → `time`-гүй хичээлийн гаралт өөрчлөгдөхгүй.
-  let tFrom = 0, tSlot = 0;
+  // `cue` (сек) — алхмын эхний зураас самбарын дууны аль мөчид эхлэхийг заана (мөн л зөвхөн талбар нэмнэ).
+  let tFrom = 0, tSlot = 0, tCue = null;
   const applySlot = () => {
+    if (tCue !== null) {
+      const first = items.slice(tFrom).find(it => it.kind !== 'pause');
+      if (first) first.cue = tCue;
+    }
     if (!(tSlot > 0)) return;
     const ss = items.slice(tFrom).filter(it => it.kind === 'stroke');
     for (const it of ss) it.slot = tSlot / ss.length;
@@ -172,6 +177,7 @@ export function planBoard(board, lesson = {}) {
     applySlot();
     tFrom = items.length;
     tSlot = Number(step.time) > 0 ? Number(step.time) : 0;
+    tCue = Number.isFinite(step.cue) ? step.cue : null;
     if (step.pen !== undefined) { setPen(step.pen, step.width); continue; }
     if (step.pause !== undefined) { items.push({ kind: 'pause', ms: step.pause }); continue; }
     if (step.header !== undefined) {

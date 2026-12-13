@@ -105,3 +105,47 @@ export function fitScale(drawSeconds, audioSeconds) {
   if (!(drawSeconds > 0) || !(audioSeconds > 0)) return 1;
   return Math.min(3, Math.max(0.5, drawSeconds / (audioSeconds * 0.9)));
 }
+
+/**
+ * `cue` тэмдэгтэй самбарын зураг ↔ дууны цагийн хувиргалт.
+ * Тэмдэг бүр хэсэг эхлүүлнэ: тэр мөчийг хүлээж эхлээд, дараагийн тэмдэг хүртэл багтахаар хурдална (MIN…MAX×).
+ * MAX-аар ч багтахгүй бол дараагийн хэсэг хоцорч эхэлнэ (зураас алгасахгүй).
+ * @param tl TimelineRenderer ({strokes: [{start, drawEnd, sticky, cue}], total})
+ * @returns {{segs, toDraw: (audio: number) => number, toAudio: (draw: number) => number}}
+ */
+export function cueWarp(tl, audioSeconds, { min = 0.8, max = 3, fill = 0.95 } = {}) {
+  const groups = [];
+  for (const s of tl.strokes) {
+    if (s.sticky) continue;
+    if (!groups.length || s.cue !== undefined) groups.push({ cue: s.cue ?? 0, d0: s.start, d1: s.drawEnd });
+    else groups[groups.length - 1].d1 = s.drawEnd;
+  }
+  let free = 0;
+  const segs = groups.map((g, i) => {
+    const a0 = Math.max(g.cue, free);
+    const room = ((groups[i + 1]?.cue ?? audioSeconds) - a0) * fill;
+    const len = g.d1 - g.d0;
+    const rate = room > 0 ? Math.min(max, Math.max(min, len / room)) : max;
+    free = a0 + len / rate;
+    return { ...g, a0, a1: free, rate, late: a0 - g.cue };
+  });
+  const toDraw = a => {
+    let d = 0;
+    for (const s of segs) {
+      if (a < s.a0) return d;
+      if (a < s.a1) return s.d0 + (a - s.a0) * s.rate;
+      d = s.d1;
+    }
+    return tl.total;
+  };
+  const toAudio = d => {
+    let a = 0;
+    for (const s of segs) {
+      if (d <= s.d0) return d <= 0 ? 0 : s.a0;
+      if (d < s.d1) return s.a0 + (d - s.d0) / s.rate;
+      a = s.a1;
+    }
+    return a;
+  };
+  return { segs, toDraw, toAudio };
+}

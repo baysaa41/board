@@ -5,7 +5,7 @@ import { CaptureUpdateAction } from '@excalidraw/excalidraw';
 import { planBoard } from './plan.js';
 import { IMAGE_FADE_MS, buildBoardElements, filesFor, freedraw, imageElement, isDrawable, keysFor, resample, slotSpeed, slotWait, strokeSpeed } from './elements.js';
 import { TimelineRenderer } from './timeline.js';
-import { fitScale } from '../narration.js';
+import { cueWarp, fitScale } from '../narration.js';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 // Далд tab-д requestAnimationFrame зогсдог тул setTimeout-оор үргэлжлүүлнэ
@@ -79,11 +79,14 @@ export class BoardPlayer {
   }
 
   /** Самбарыг арчаад гараар бичиж байгаа мэт хөдөлгөөнтэй зурна. */
-  async play(board, lesson, { fitSeconds = null } = {}) {
+  async play(board, lesson, { fitSeconds = null, clock = null } = {}) {
+    const probe = fitSeconds ? new TimelineRenderer(board, lesson, this.base) : null;
+    // `cue` тэмдэгтэй самбар: дууны цагаар явна (цагийн шугамаар зурна)
+    if (probe?.cued) return this.playTimeline(board, lesson, 0, { fitSeconds, clock });
     this.stop();
     const token = ++this.token;
     // дуутай самбар: зургийн нийт хугацааг дууны хугацаанд (≈90%) багтаана
-    this.fit = fitSeconds ? fitScale(new TimelineRenderer(board, lesson, this.base).total, fitSeconds) : 1;
+    this.fit = probe ? fitScale(probe.total, fitSeconds) : 1;
     this.state = 'playing';
     const items = planBoard(board, lesson);
     const total = items.length;
@@ -187,10 +190,14 @@ export class BoardPlayer {
   /** Одоогийн цаг, нийт хугацаа (секунд, 1× хурд) */
   get time() { return this.tlTime || 0; }
 
+  /** Зургийн t секундэд тохирох дууны секунд */
+  audioTime(t) { return this.tl?.warp ? this.tl.warp.toAudio(t) : t / (this.fit || 1); }
+
   /** Самбарыг t секундэд шилжүүлнэ (тоглуулж байгаа/зогссон/дууссан үед ч). */
   seek(board, lesson, t) {
     const tl = this._timeline(board, lesson);
     this.tlTime = Math.max(0, Math.min(tl.total, t));
+    this.audioPos = this.audioTime(this.tlTime);
     this._set(tl.at(this.tlTime));
     this._emit({ board: board.id, time: this.tlTime, total: tl.total, progress: tl.total ? this.tlTime / tl.total : 1 });
   }
@@ -199,7 +206,7 @@ export class BoardPlayer {
    * Самбарыг `from` секундээс эхлэн цагийн шугамаар тоглуулна. Тоглож байх үед `seek()`-ээр
    * шилжүүлж болно. @returns true — дуустал тоглосон
    */
-  async playTimeline(board, lesson, from = 0, { fitSeconds = null } = {}) {
+  async playTimeline(board, lesson, from = 0, { fitSeconds = null, clock = null } = {}) {
     this.stop();
     const token = ++this.token;
     const tl = new TimelineRenderer(board, lesson, this.base);
@@ -207,6 +214,9 @@ export class BoardPlayer {
     this.tl = tl;
     this.tlLesson = lesson;
     this.tlTime = Math.max(0, Math.min(tl.total, from));
+    // `cue`: зургийн цаг = warp(дууны цаг). `clock()` — дууны одоогийн секунд (тоглоогүй бол null → өөрийн цагаар)
+    tl.warp = fitSeconds && tl.cued ? cueWarp(tl, fitSeconds) : null;
+    this.audioPos = this.audioTime(this.tlTime);
     this.state = 'playing';
     this._set(tl.at(this.tlTime));
     this._emit({ board: board.id, time: this.tlTime, total: tl.total, progress: tl.total ? this.tlTime / tl.total : 1 });
@@ -219,7 +229,13 @@ export class BoardPlayer {
       last = now;
       // түр зогссон үед `last`-ыг шинэчилнэ (үргэлжлүүлэхэд үсрэлт гарахгүй)
       if (this.state === 'paused') continue;
-      this.tlTime = Math.min(tl.total, this.tlTime + (dt / 1000) * this.speedUp);
+      if (tl.warp) {
+        const heard = clock?.() ?? null;
+        if (heard === null) this.audioPos += (dt / 1000) * this.rate;
+        // жижиг хоцролтод зураас ухрахгүй (дууг хүлээнэ); их зөрвөл (шилжүүлсэн) шууд тааруулна
+        else if (heard > this.audioPos || this.audioPos - heard > 0.3) this.audioPos = heard;
+        this.tlTime = tl.warp.toDraw(this.audioPos);
+      } else this.tlTime = Math.min(tl.total, this.tlTime + (dt / 1000) * this.speedUp);
       this._set(tl.at(this.tlTime));
       this._emit({ board: board.id, time: this.tlTime, total: tl.total, progress: this.tlTime / tl.total });
     }

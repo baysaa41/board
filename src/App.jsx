@@ -500,10 +500,11 @@ function BoardPage({ course, courseTitle, lessons, onHome }) {
     const url = settingsRef.current.narration !== false && b.audio ? audioUrl(lessonPathRef.current, b.audio) : null;
     let dur = null;
     if (url) { getNarrator().stop(); dur = await getNarrator().load(url); }
-    const opts = { fitSeconds: dur };
+    const n = dur ? getNarrator() : null;
+    const opts = { fitSeconds: dur, clock: n ? () => (n.playing ? n.time : null) : null };
     // p.play/playTimeline-ийн синхрон эхлэл (stop → idle) дууссаны ДАРАА дууг эхлүүлнэ
     const run = timeline ? p.playTimeline(b, lesson, from, opts) : p.play(b, lesson, opts);
-    if (dur) getNarrator().play(from / (p.fit || 1));
+    if (dur) getNarrator().play(p.audioTime(from));
     return run;
   }, [lesson]);
 
@@ -805,7 +806,7 @@ function BoardPage({ course, courseTitle, lessons, onHome }) {
     playerRef.current?.seek(board, lesson, t);
     const n = narratorRef.current;       // дуу зургийн хамт шилжинэ
     if (n?.audio?.src && n.started && Number.isFinite(n.audio.duration)) {
-      n.audio.currentTime = Math.min(n.audio.duration, t / (playerRef.current?.fit || 1));
+      n.audio.currentTime = Math.min(n.audio.duration, playerRef.current.audioTime(t));
     }
   }, [board, lesson]);
 

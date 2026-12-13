@@ -24,6 +24,32 @@ def w(text, x, y, size=16, **kw):
     return {'write': text, 'at': [round(x), round(y)], 'size': size, **kw}
 
 
+def cue(sec, step):
+    """Алхмыг самбарын дууны `sec` секундэд эхлүүлнэ (src/narration.js cueWarp)."""
+    return {**step, 'cue': sec}
+
+def said(x, y, size, *parts):
+    """Нэг мөрийг хэсэгчлэн, хэлэх мөчид нь бичнэ: parts = (сек, текст), …"""
+    from ma1b import width
+    out, done = [], ''
+    for sec, text in parts:
+        body = text.lstrip(' ')
+        lead = text[:len(text) - len(body)]
+        out.append(cue(sec, w(body, x + (width(done + lead, size) if done + lead else 0), y, size)))
+        done += text
+    return out
+
+
+def said_grid(sec, at, cols, rows, cell, size, cells):
+    """Хүснэгт: зураас `sec`-д, нүднүүд cells = [(сек эсвэл None, 'текст'), …] (мөр мөрөөр); None — өмнөхийн араас."""
+    (x0, y0), (cw_, ch) = at, cell
+    out = [cue(sec, {'grid': {'at': list(at), 'cols': cols, 'rows': rows, 'cell': list(cell), 'size': size, 'labels': []}})]
+    for i, (t, text) in enumerate(cells):  # байрлал нь plan.js grid-ийн шошготой ижил
+        x, y = x0 + i % cols * cw_ + (cw_ - len(text) * .8 * size) / 2, y0 + i // cols * ch + ch / 2 + size * .55
+        out.append(w(text, x, y, size) if t is None else cue(t, w(text, x, y, size)))
+    return out
+
+
 def ls(lines, x, y, size=16, lh=40):
     return {'lines': lines, 'at': [round(x), round(y)], 'size': size, 'lh': lh}
 
@@ -125,6 +151,12 @@ def save(week, lesson, course='olympiad-beginner', label='Олимпиад ан�
     lesson.setdefault('version', 1)  # lesson schema хувилбар (schema-гүй хуучин файл = v1)
     out = LESSONS / f'{course}/week{week:02d}.json'
     out.parent.mkdir(parents=True, exist_ok=True)
+    if out.exists():  # дахин үүсгэхэд унших текст, дууны холбоос алдагдахгүй
+        old = {b['id']: b for b in json.loads(out.read_text(encoding='utf-8'))['boards']}
+        for b in lesson['boards']:
+            for k in ('audio', 'audioText'):
+                if k in old.get(b['id'], {}):
+                    b.setdefault(k, old[b['id']][k])
     out.write_text(json.dumps(lesson, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     idx_path = LESSONS / 'index.json'
     path = f'{course}/week{week:02d}'

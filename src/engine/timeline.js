@@ -23,7 +23,7 @@ export class TimelineRenderer {
       if (it.kind === 'image') {                                              // зураг: шууд гарч ирнэ
         const s = ++seed;
         const fade = IMAGE_FADE_MS / 1000;                                    // fade-in
-        this.strokes.push({ start: t, drawEnd: t + fade, full: imageElement(it, s, keys[k], `b${board.id}-${k}`), index: k, sticky: false, image: true });
+        this.strokes.push({ start: t, drawEnd: t + fade, full: imageElement(it, s, keys[k], `b${board.id}-${k}`), index: k, sticky: false, image: true, cue: it.cue });
         k++; t += fade + gapS; continue;
       }
       const pts = resample(it.points);
@@ -36,12 +36,14 @@ export class TimelineRenderer {
       this.strokes.push({
         start: t, drawEnd: t + draw, pps, pts, color: it.color, width: it.width, seed: s, key: keys[k],
         full: freedraw(pts, it.color, it.width, s, keys[k], 1, `b${board.id}-${k}`),
-        index: k, sticky: !!it.sticky,
+        index: k, sticky: !!it.sticky, cue: it.cue,
       });
       k++;
       t += draw + wait;
     }
     this.total = t;
+    /** Дууны цагийн тэмдэгтэй (`cue`) самбар уу? */
+    this.cued = this.strokes.some(s => s.cue !== undefined);
   }
 
   /** t секунд дэх элементүүд (дууссан зураасууд + бичигдэж буй нэг зураас). */

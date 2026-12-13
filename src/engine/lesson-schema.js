@@ -10,7 +10,7 @@ export const STEP_KEYS = [
 ];
 
 /** Алхмын «чимэглэл» талбарууд — dispatcher-ийн түлхүүр биш */
-const MODIFIERS = new Set(['width', 'color', 'size', 'at', 'underline', 'boxed', 'lh', 'time']);
+const MODIFIERS = new Set(['width', 'color', 'size', 'at', 'underline', 'boxed', 'lh', 'time', 'cue']);
 
 const isNum = v => typeof v === 'number' && Number.isFinite(v);
 const isPoint = v => Array.isArray(v) && v.length === 2 && isNum(v[0]) && isNum(v[1]);
@@ -31,6 +31,7 @@ function checkStep(step, where, errors) {
     if (!STEP_KEYS.includes(k) && !MODIFIERS.has(k)) errors.push(`${where}: танигдахгүй талбар «${k}»`);
   }
   if (step.time !== undefined && (!isNum(step.time) || step.time <= 0)) errors.push(`${where}: time нь эерэг тоо (мс) байх ёстой`);
+  if (step.cue !== undefined && (!isNum(step.cue) || step.cue < 0)) errors.push(`${where}: cue нь сөрөг биш тоо (дууны сек) байх ёстой`);
   const kind = dispatch[0];
   const v = step[kind];
   switch (kind) {
