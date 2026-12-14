@@ -10,7 +10,7 @@ export const STEP_KEYS = [
 ];
 
 /** Алхмын «чимэглэл» талбарууд — dispatcher-ийн түлхүүр биш */
-const MODIFIERS = new Set(['width', 'color', 'size', 'at', 'underline', 'boxed', 'lh', 'time', 'cue']);
+const MODIFIERS = new Set(['width', 'color', 'size', 'at', 'underline', 'boxed', 'lh', 'time', 'cue', 'sticky']);
 
 const isNum = v => typeof v === 'number' && Number.isFinite(v);
 const isPoint = v => Array.isArray(v) && v.length === 2 && isNum(v[0]) && isNum(v[1]);
@@ -32,6 +32,8 @@ function checkStep(step, where, errors) {
   }
   if (step.time !== undefined && (!isNum(step.time) || step.time <= 0)) errors.push(`${where}: time нь эерэг тоо (мс) байх ёстой`);
   if (step.cue !== undefined && (!isNum(step.cue) || step.cue < 0)) errors.push(`${where}: cue нь сөрөг биш тоо (дууны сек) байх ёстой`);
+  if (step.sticky !== undefined && typeof step.sticky !== 'boolean') errors.push(`${where}: sticky нь true/false байх ёстой`);
+  if (step.sticky && step.cue !== undefined) errors.push(`${where}: sticky алхам шууд харагддаг тул cue авахгүй`);
   const kind = dispatch[0];
   const v = step[kind];
   switch (kind) {

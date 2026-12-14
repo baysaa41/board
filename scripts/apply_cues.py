@@ -5,7 +5,8 @@
 Аль хэдийн cue-тэй самбарыг алгасна (алхмын дугаар нь cue-гүй эх самбарынх). gen_*.py дахин ажиллуулбал үүнийг бас дахин ажиллуулна.
 
 Файлын бүтэц (| — тусгаарлагч, цаг — дууны секунд):
-  # 3 [max=6]         самбарын дугаар (max — зурах дээд хурд, анхдагч 3×)
+  # 3 [max=6] [show=4,6]   самбарын дугаар (max — зурах дээд хурд, анхдагч 3×; show — бичилгүй,
+                      эхнээс нь шууд харуулах алхмууд: жишээ бодлогын өгүүлбэр)
   9.06 11             11-р алхам 9.06 сек-д эхэлнэ
   10.5 14.1           14-р алхмын (lines/dots) 1-р мөр/цэг (0-ээс)
   15.2 14.1@⇒         мөрийн «⇒»-ээс цаашхи хэсэг (@@ — сүүлийн тохиолдол); write алхамд 7@=
@@ -21,9 +22,9 @@ def parse(text):
     out, cur = {}, None
     for ln in text.splitlines():
         if not ln.strip() or ln.startswith('//'): continue
-        m = re.match(r'# (\d+)(?: max=(\d+))?$', ln.strip())
+        m = re.match(r'# (\d+)(?: max=(\d+))?(?: show=([\d,]+))?$', ln.strip())
         if m:
-            cur = out[int(m[1])] = {'max': m[2] and int(m[2]), 'cues': {}}; continue
+            cur = out[int(m[1])] = {'max': m[2] and int(m[2]), 'show': set(m[3].split(',')) if m[3] else set(), 'cues': {}}; continue
         for e in ln.split(' | '):
             t, key = e.strip().split(' ', 1)
             assert key not in cur['cues'], f'давхардсан: {key}'
@@ -77,10 +78,15 @@ def units(steps, cues):
 
 def apply(board, spec):
     cues = spec['cues']; used = set(); groups = [(0.0, [])]
+    show = spec['show']; seen = set()
     for key, pen, step in units(board['steps'], cues):
+        if (base := re.match(r'\d+', key)[0]) in show:   # шууд харагдах: цаггүй, самбарын эхэнд
+            assert key not in cues and pen, f'show ба цаг давхцсан: {key}'
+            seen.add(base); groups[0][1].append((pen, {**step, 'sticky': True})); continue
         if key in cues: used.add(key); groups.append((cues[key], []))
         groups[-1][1].append((pen, step))
     assert used == set(cues), f"самбар {board['id']}: хэрэглэгдээгүй {set(cues) - used}"
+    assert seen == show, f"самбар {board['id']}: show олдсонгүй {show - seen}"
     groups.sort(key=lambda g: g[0])
     out, cur, last = [], None, 0.0
     for t, items in groups:

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { planBoard } from './plan.js';
 import { TimelineRenderer } from './timeline.js';
+import { cueWarp } from '../narration.js';
+import { validateLesson } from './lesson-schema.js';
 
 const date = '2026.11.04';
 const lesson = {
@@ -45,5 +47,34 @@ describe('огноо — нэг удаа бичээд арилгахгүй', () 
     expect(first.at(0).length).toBeLessThan(tr.at(0).length + 1);
     // эхний самбарын огноо хугацаа эзэлдэг, дараагийнх нь эзэлдэггүй (ижил агуулгатай хоёр самбарт)
     expect(first.total).toBeGreaterThan(tr.total);
+  });
+});
+
+describe('`sticky: true` алхам — жишээ бодлогын өгүүлбэр шууд харагдана', () => {
+  const steps = s => [{ write: 'аб', at: [400, 300], ...s }, { write: 'вг', at: [400, 400], cue: 2 }];
+  const mk = s => ({ date, boards: [{ id: 1, steps: steps(s) }] });
+  const shown = mk({ sticky: true }), drawn = mk({});
+  it('эхний самбарт ч үйлчилнэ, зөвхөн тэр алхамд', () => {
+    const items = planBoard(shown.boards[0], shown);
+    const n = planBoard({ id: 1, steps: steps({}).slice(0, 1) }, drawn).length;
+    expect(items.map(i => !!i.sticky)).toEqual(items.map((_, i) => i < n));
+  });
+  it('геометр өөрчлөгдөхгүй', () => {
+    const pts = l => planBoard(l.boards[0], l).map(i => i.points);
+    expect(pts(shown)).toEqual(pts(drawn));
+  });
+  it('t=0 дээр харагдаж, cue-ийн хугацаанаас зай эзлэхгүй', () => {
+    const tl = new TimelineRenderer(shown.boards[0], shown);
+    const n = tl.strokes.filter(s => s.sticky).length;
+    expect(n).toBeGreaterThan(0);
+    expect(tl.at(0).length).toBeGreaterThanOrEqual(n);
+    const { segs } = cueWarp(tl, 10);
+    expect(segs.map(s => s.cue)).toEqual([2]);
+  });
+  it('schema: sticky нь boolean, cue-тэй хамт байж болохгүй', () => {
+    const ok = s => validateLesson({ title: 'т', ...mk(s) }).ok;
+    expect(ok({ sticky: true })).toBe(true);
+    expect(ok({ sticky: 1 })).toBe(false);
+    expect(ok({ sticky: true, cue: 1 })).toBe(false);
   });
 });
