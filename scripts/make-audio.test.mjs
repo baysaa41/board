@@ -8,11 +8,11 @@ describe('make-audio', () => {
     expect(audioTextOf({ notes: 'г' })).toBeNull();
     expect(audioTextOf({ notes: 'г' }, 'notes')).toBe('г');
   });
-  it('кредит = тэмдэгт × 4 (Кирилл 1 тэмдэгт)', () => {
+  it('кредит = тэмдэгт × 2 (Кирилл 1 тэмдэгт)', () => {
     const e = estimate({ boards: [{ id: 1, subtitle: 'Сайн байна уу' }, { id: 2 }, { id: 3, subtitle: 'аб' }] });
     expect(e.items.map(i => i.id)).toEqual([1, 3]);
     expect(e.chars).toBe(13 + 2);
-    expect(e.credits).toBe(15 * 4);
+    expect(e.credits).toBe(15 * 2);
     expect(estimate({ boards: [{ id: 1, subtitle: 'аа' }, { id: 2, subtitle: 'бб' }] }, { only: 2 }).chars).toBe(2);
   });
   it('idempotency key: тогтмол, UUID хэлбэртэй, хоолой/текстээр ялгаатай', () => {

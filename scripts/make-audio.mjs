@@ -15,7 +15,7 @@ import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 
 const API = 'https://api.nomadlabs.mn/v1';
-const CREDITS_PER_CHAR = 4;
+const CREDITS_PER_CHAR = 2;
 
 /** Самбарын дууны текст: audioText → (field) → subtitle. Хоосон бол null. */
 export function audioTextOf(board, field = null) {
