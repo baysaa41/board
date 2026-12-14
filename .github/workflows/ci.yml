@@ -24,6 +24,8 @@ jobs:
         run: npm run check:determinism
       - name: Build (PWA)
         run: npm run build
+      - name: ffmpeg (e2e бичлэгийн дууг шалгана)
+        run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg
       - name: e2e (headless Chrome)
         run: npx playwright-core install chromium --with-deps && CHROME_PATH=$(node -e "console.log(require('playwright-core').chromium.executablePath())") npm run e2e
       - uses: actions/upload-artifact@v4
