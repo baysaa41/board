@@ -2,6 +2,7 @@ import { chromium } from 'playwright-core';
 import { createServer } from 'vite';
 
 export const LESSON = 'philosophy/week01';
+const E2E_USER = { id: 1, username: 'e2e', first_name: 'E2E' };
 
 /** Vite dev серверийг чөлөөт порт дээр асаана. */
 export async function startServer() {
@@ -26,14 +27,18 @@ export async function newPage(browser, { settings = {}, storage = {} } = {}) {
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(String(e)));
-  await page.addInitScript(({ settings, storage }) => {
+  // Хичээлүүд MathMinds нэвтрэлттэй (AuthGate): хуурамч session, current-user-т тест өөрөө хариулна (API хаяг .env-ээс хамаарна)
+  await ctx.route('**/users/api/current-user/', route => route.fulfill(
+    { status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, json: E2E_USER }));
+  await page.addInitScript(({ settings, storage, user }) => {
     window.showSaveFilePicker = undefined; // санах ойд бичнэ → тест татаж авна
+    localStorage.setItem('board:auth', JSON.stringify({ access: 'e2e-token', refresh: null, user }));
     localStorage.setItem('board:settings', JSON.stringify({ countdown: false, ...settings }));
     for (const [k, v] of Object.entries(storage)) localStorage.setItem(k, JSON.stringify(v));
-  }, { settings, storage });
+  }, { settings, storage, user: E2E_USER });
   return { page, errors, ctx };
 }
 
 export const sceneCount = page => page.evaluate(() => window.__boardApi?.getSceneElements().length ?? -1);
 export const scenePoints = page => page.evaluate(() => (window.__boardApi?.getSceneElements() || []).reduce((n, e) => n + (e.points?.length || 0), 0));
-export const waitApi = page => page.waitForFunction(() => !!window.__boardApi, null, { timeout: 30_000 });
+export const waitApi = page => page.waitForFunction(() => !!window.__boardApi, null, { timeout: 60_000 });

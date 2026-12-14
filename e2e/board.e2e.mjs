@@ -79,6 +79,8 @@ describe('багшийн горим', () => {
     await page.waitForSelector('.rec.on', { timeout: 10_000 });
     await page.waitForTimeout(2000);
     await page.keyboard.press('t');           // идэвхтэй take-г УСТГАЖ, ижил дугаараар дахин эхэлнэ
+    await page.waitForFunction(() => !document.querySelector('.rec.on'), null, { timeout: 10_000 });
+    await page.waitForSelector('.rec.on', { timeout: 10_000 });   // удаан машин дээр дахин эхлэхийг хүлээнэ
     await page.waitForTimeout(2000);
     await stopAndWait();
     await page.waitForFunction(() => document.querySelector('.toast')?.textContent.includes('видео'), null, { timeout: 20_000 });
