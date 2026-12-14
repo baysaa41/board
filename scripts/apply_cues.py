@@ -6,7 +6,8 @@
 
 Файлын бүтэц (| — тусгаарлагч, цаг — дууны секунд):
   # 3 [max=6] [show=4,6]   самбарын дугаар (max — зурах дээд хурд, анхдагч 3×; show — бичилгүй,
-                      эхнээс нь шууд харуулах алхмууд: жишээ бодлогын өгүүлбэр)
+                      эхнээс нь шууд харуулах алхмууд: жишээ бодлогын өгүүлбэр.
+                      Мөрийн @-аар таслаж цаг өгсөн хэсэг нь бичигдсэн хэвээр)
   9.06 11             11-р алхам 9.06 сек-д эхэлнэ
   10.5 14.1           14-р алхмын (lines/dots) 1-р мөр/цэг (0-ээс)
   15.2 14.1@⇒         мөрийн «⇒»-ээс цаашхи хэсэг (@@ — сүүлийн тохиолдол); write алхамд 7@=
@@ -80,7 +81,7 @@ def apply(board, spec):
     cues = spec['cues']; used = set(); groups = [(0.0, [])]
     show = spec['show']; seen = set()
     for key, pen, step in units(board['steps'], cues):
-        if (base := re.match(r'\d+', key)[0]) in show:   # шууд харагдах: цаггүй, самбарын эхэнд
+        if (base := re.match(r'\d+', key)[0]) in show and '@' not in key:   # шууд харагдах: цаггүй, самбарын эхэнд
             assert key not in cues and pen, f'show ба цаг давхцсан: {key}'
             seen.add(base); groups[0][1].append((pen, {**step, 'sticky': True})); continue
         if key in cues: used.add(key); groups.append((cues[key], []))

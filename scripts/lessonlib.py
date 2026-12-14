@@ -28,14 +28,21 @@ def cue(sec, step):
     """Алхмыг самбарын дууны `sec` секундэд эхлүүлнэ (src/narration.js cueWarp)."""
     return {**step, 'cue': sec}
 
+
+def show(step):
+    """Алхмыг бичилгүй, самбарын эхнээс шууд харуулна (жишээ бодлогын өгүүлбэр)."""
+    return {**step, 'sticky': True}
+
+
 def said(x, y, size, *parts):
-    """Нэг мөрийг хэсэгчлэн, хэлэх мөчид нь бичнэ: parts = (сек, текст), …"""
+    """Нэг мөрийг хэсэгчлэн, хэлэх мөчид нь бичнэ: parts = (сек, текст), …; сек = None бол шууд харагдана"""
     from ma1b import width
     out, done = [], ''
     for sec, text in parts:
         body = text.lstrip(' ')
         lead = text[:len(text) - len(body)]
-        out.append(cue(sec, w(body, x + (width(done + lead, size) if done + lead else 0), y, size)))
+        step = w(body, x + (width(done + lead, size) if done + lead else 0), y, size)
+        out.append(show(step) if sec is None else cue(sec, step))
         done += text
     return out
 
