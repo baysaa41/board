@@ -69,7 +69,7 @@ b4 = {
         {'header': 'Ерөнхий ба тухайн шийд'},
         *axes(1150, 560, 200, 200, 120, 280, labels=False),
         *[s for c in (-2, -1, 0, 1, 2) for s in [pen('gray'), *curve(lambda x, c=c: x * x + c, -2.2, 2.2, 1150, 560, 70, 45, 60, ymin=-2.6, ymax=6)]],
-        pen('red', 'bold'), *curve(lambda x: x * x + 2, -2.0, 2.0, 1150, 560, 70, 45, 60, ymax=6), {'dot': [1220, 425]},
+        pen('red', 'bold'), *curve(lambda x: x * x + 2, -2.0, 2.0, 1150, 560, 70, 45, 60, ymax=6), {'dot': [1220, 425, 4]},
         pen('black'), w("y' = 2x   →   y = x² + C", 380, 300, 22),
         pause(500),
         pen('red'), ls(['y(1) = 3   →   C = 2', 'y = x² + 2'], 380, 400, 21, 58),
