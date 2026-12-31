@@ -250,11 +250,13 @@ function BoardPage({ course, courseTitle, lessons, onHome }) {
     if (!api || !wrapRef.current) return;
     const { clientWidth: W, clientHeight: H } = wrapRef.current;
     // Мобайл/нарийн дэлгэцэд тэмдэглэл нь доод overlay болдог тул баруун зай авахгүй
-    const compact = typeof window !== 'undefined' && window.matchMedia?.('(max-width: 900px)').matches;
+    const compact = typeof window !== 'undefined' && window.matchMedia?.('(max-width: 900px), (max-height: 500px)').matches;
     // тэмдэглэл (баруун) ба удирдлагын мөр (доор) самбарыг халхлахгүй — хэмжсэн өндрөөр
     const right = !uiHidden && notesOpen && !notesIntro && !compact ? NOTES_W + 30 : 0;
     const barH = barRef.current?.getBoundingClientRect().height || 56;
     const bottom = uiHidden ? 0 : barH + 20;
+    // тэмдэглэл, тохиргоо, мэдэгдэл мөрний яг дээр байрлана (styles.css: --bar-h)
+    wrapRef.current.parentElement?.style.setProperty('--bar-h', `${uiHidden ? 0 : Math.ceil(barH)}px`);
     const aw = Math.max(200, W - right), ah = Math.max(200, H - bottom);
     const zoom = Math.min(aw / VIEW.w, ah / VIEW.h);
     api.updateScene({
@@ -939,8 +941,8 @@ function BoardPage({ course, courseTitle, lessons, onHome }) {
       {!uiHidden && (
         <>
           <div className="bar" ref={barRef}>
-            <button className="home-btn" onClick={() => { playerRef.current?.stop(); onHome(); }} title={`${courseTitle} — долоо хоногийн жагсаалт`}>
-              ← Долоо хоногууд
+            <button className="home-btn" onClick={() => { playerRef.current?.stop(); onHome(); }} title={`${courseTitle} — долоо хоногийн жагсаалт`} aria-label="Долоо хоногууд">
+              ←<span className="home-btn-text"> Долоо хоногууд</span>
             </button>
             {parts.length > 1 && (
               <div className="parts" role="tablist">

@@ -245,30 +245,59 @@ html, body, #root { margin: 0; height: 100%; background: var(--bg); overflow: hi
 }
 .next-board strong { color: var(--blue); }
 
-/* ---- мобайл / нарийн дэлгэц ---- */
-@media (max-width: 900px) {
-  .notes {
-    top: auto; bottom: 96px; left: 12px; right: 12px; width: auto; max-height: 46vh; font-size: 13.5px;
-  }
+/* таблет, жижиг зөөврийн компьютер: самбарын жагсаалт тусдаа мөрөнд — товчнууд тасрахгүй */
+@media (max-width: 1300px) {
+  .bar { width: max-content; flex-wrap: wrap; justify-content: center; row-gap: 6px; }
+  .boards { order: 3; width: 100%; }
+  .panel { bottom: calc(var(--bar-h, 56px) + 22px); max-height: calc(100vh - var(--bar-h, 56px) - 36px); overflow-y: auto; }
+  .toast { bottom: calc(var(--bar-h, 56px) + 22px); }
+  .notes { max-height: calc(100vh - var(--bar-h, 56px) - 42px); }
+}
+/* ---- мобайл / нарийн, намхан дэлгэц ----
+   --bar-h: удирдлагын мөрний бодит өндөр (App.jsx fit()) — цонхнууд мөрийг хэзээ ч дарахгүй */
+@media (max-width: 900px), (max-height: 500px) {
   .bar {
-    left: 12px; right: 12px; max-width: none; transform: none; flex-wrap: wrap; justify-content: center; row-gap: 6px;
+    left: 8px; right: 8px; bottom: 8px; width: auto; max-width: none; transform: none;
+    flex-wrap: wrap; justify-content: center; gap: 6px; padding: 8px;
+    max-height: 60vh; overflow-y: auto;
   }
   .boards { order: 3; width: 100%; }
-  .panel { left: 12px; right: 12px; width: auto; bottom: 104px; }
-  .toast { bottom: 112px; max-width: calc(100vw - 24px); text-align: center; }
+  .parts { border-right: none; padding-right: 0; }
+  .controls { flex-wrap: wrap; justify-content: center; gap: 6px; min-width: 0; padding-left: 0; border-left: none; }
+  .controls button { min-width: 40px; height: 40px; }
+  .controls button.swatch { min-width: 30px; width: 30px; height: 30px; }
+  .bar select, .home-btn, .part-btn, .board-btn { min-height: 40px; }
+  .quiz-link, .auto-next { display: inline-flex; align-items: center; min-height: 40px; }
+  .scrub { flex: 1 1 120px; width: auto; min-width: 100px; height: 40px; }
+  .notes {
+    top: auto; bottom: calc(var(--bar-h, 130px) + 16px); left: 8px; right: 8px; width: auto;
+    max-height: min(46vh, calc(100vh - var(--bar-h, 130px) - 28px)); font-size: 13.5px;
+  }
+  .notes details { display: none; }        /* товчлолын жагсаалт жижиг дэлгэцэд хэрэггүй */
+  .panel, .dsl-panel {
+    left: 8px; right: 8px; width: auto; bottom: calc(var(--bar-h, 130px) + 16px);
+    max-height: calc(100vh - var(--bar-h, 130px) - 28px); overflow-y: auto;
+  }
+  .panel-actions { flex-wrap: wrap; }
+  .panel-actions button { min-height: 40px; }
+  .toast { bottom: calc(var(--bar-h, 130px) + 18px); width: max-content; max-width: calc(100vw - 24px); text-align: center; }
+  .show-ui { width: 44px; height: 44px; opacity: 0.6; }
+}
+/* хэвтээ утас: хичээлийн товчнууд нэг мөрөнд, самбарт илүү зай үлдээнэ */
+@media (max-height: 500px) {
+  .home-btn-text { display: none; }
+  .home-btn { min-width: 40px; }
+  .boards { order: 0; flex: 1 1 0; width: auto; min-width: 0; }
+  .controls { width: 100%; }
 }
 @media (max-width: 600px) {
-  .controls button { min-width: 42px; height: 40px; font-size: 15px; }
-  .controls button.swatch { min-width: 24px; width: 24px; height: 24px; }
-  .board-btn { padding: 9px 11px 9px 8px; }
-  .notes details { display: none; }        /* товчлолын жагсаалт жижиг дэлгэцэд хэрэггүй */
   .home { padding: 28px 12px; }
   .home h1 { font-size: 22px; }
-  .week-list { grid-template-columns: 1fr; }
+  .week-list, .home-results { grid-template-columns: 1fr; }
   .countdown { font-size: 26vh; }
 }
 .update-bar {
-  position: fixed; left: 50%; bottom: 118px; transform: translateX(-50%); z-index: 22;
+  position: fixed; left: 50%; bottom: calc(var(--bar-h, 56px) + 62px); transform: translateX(-50%); z-index: 22;
   padding: 9px 16px; border: none; border-radius: 999px; background: var(--blue); color: #fff;
   font: 600 13px inherit; cursor: pointer; box-shadow: var(--shadow);
 }
@@ -288,7 +317,7 @@ html, body, #root { margin: 0; height: 100%; background: var(--bg); overflow: hi
 .home-watch { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; margin: 4px 0 10px; cursor: pointer; }
 
 /* DSL панель */
-.dsl-panel { width: min(560px, 94vw); }
+@media (min-width: 901px) and (min-height: 501px) { .dsl-panel { width: min(560px, 94vw); } }
 .dsl-text { width: 100%; height: 260px; font: 13px/1.45 ui-monospace, monospace; padding: 8px; border-radius: 6px; border: 1px solid #ced4da; resize: vertical; box-sizing: border-box; }
 .dsl-errors { color: #c92a2a; font-size: 12.5px; margin: 6px 0; padding-left: 18px; }
 .dsl-warnings { color: #e67700; font-size: 12.5px; margin: 6px 0; padding-left: 18px; }
