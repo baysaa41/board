@@ -8,13 +8,13 @@ TITLE = 'Тригонометрийн адилтгал ба томьёонууд
 
 b1 = {
     'id': 1, 'title': 'Нээлт', 'minutes': 15, 'row': r'$\sin75°$-ийг тооцоолуургүй?',
-    'tex': r'\textcolor{mmorange}{\textbf{Асуулт:}} $75°=45°+30°$. $\sin75°=\sin45°+\sin30°$ байж болох уу? Тооцоолуураар шалга: $\sin75°\approx0{,}966$, $\sin45°+\sin30°\approx1{,}207$.',
-    'talk': r'Болохгүй (1-ээс их ч гарна!). Зөв томьёо: $\sin(\alpha+\beta)=\sin\alpha\cos\beta+\cos\alpha\sin\beta$ → $\frac{\sqrt2}2\cdot\frac{\sqrt3}2+\frac{\sqrt2}2\cdot\frac12=\frac{\sqrt6+\sqrt2}4\approx0{,}966$ ✓.',
+    'tex': r'\textcolor{mmorange}{\textbf{Асуулт:}} $75°=45°+30°$. $\sin75°=\sin45°+\sin30°$ байж болох уу? Тооцоолуураар шалга: $\sin75°\approx0.966$, $\sin45°+\sin30°\approx1.207$.',
+    'talk': r'Болохгүй (1-ээс их ч гарна!). Зөв томьёо: $\sin(\alpha+\beta)=\sin\alpha\cos\beta+\cos\alpha\sin\beta$ → $\frac{\sqrt2}2\cdot\frac{\sqrt3}2+\frac{\sqrt2}2\cdot\frac12=\frac{\sqrt6+\sqrt2}4\approx0.966$ ✓.',
     'notes': ('«Функц шугаман биш» гэдгийг мэдрүүлэх: sin(a + b) ≠ sin a + sin b, (a + b)² ≠ a² + b² шиг.'),
     'steps': [
         *ma_opening(WEEK, 'Тригонометрийн томьёо', DATE),
         pen('black'), w('sin 75° = sin 45° + sin 30° ?', 380, 300, 22),
-        pen('gray'), w('0,966   ≠   1,207', 380, 370, 20),
+        pen('gray'), w('0.966   ≠   1.207', 380, 370, 20),
         pause(700),
         pen('blue'), ls(['sin(α + β) = sin α cos β + cos α sin β', '= (√2/2)(√3/2) + (√2/2)(1/2)  =  (√6 + √2)/4'], 380, 460, 20, 60),
     ],
@@ -97,14 +97,14 @@ b7 = {
     'id': 7, 'title': 'Туслах өнцөг', 'minutes': 35, 'row': r'$a\sin x+b\cos x=R\sin(x+\alpha)$, $R=\sqrt{a^2+b^2}$',
     'full': 'Туслах өнцгийн томьёо',
     'tex': r'\fbox{$a\sin x+b\cos x=R\sin(x+\alpha)$}, $R=\sqrt{a^2+b^2}$, $\cos\alpha=\frac aR$, $\sin\alpha=\frac bR$. '
-           r'$\sin x+\sqrt3\cos x=2\sin\left(x+\frac\pi3\right)$; $3\sin x+4\cos x=5\sin(x+\alpha)$, $\mathrm{tg}\,\alpha=\frac43$, $\alpha\approx53{,}1°$ — хамгийн их утга 5, бага $-5$.',
+           r'$\sin x+\sqrt3\cos x=2\sin\left(x+\frac\pi3\right)$; $3\sin x+4\cos x=5\sin(x+\alpha)$, $\mathrm{tg}\,\alpha=\frac43$, $\alpha\approx53.1°$ — хамгийн их утга 5, бага $-5$.',
     'notes': ('Хоёр долгионыг нэг долгион болгох — физикт (хэлбэлзэл). Max/min-ийг уламжлалгүй олох.'),
     'steps': [
         {'header': 'Туслах өнцөг'},
         pen('red', 'bold'), w('a sin x + b cos x  =  R sin(x + α)', 380, 300, 22, boxed=True),
         pen('gray'), w('R = √(a² + b²),   cos α = a/R,   sin α = b/R', 380, 370, 19),
         pause(500),
-        pen('blue'), ls(['sin x + √3 cos x  =  2 sin(x + π/3)', '3 sin x + 4 cos x  =  5 sin(x + α),   α ≈ 53,1°', 'max 5,   min -5'], 380, 460, 20, 58),
+        pen('blue'), ls(['sin x + √3 cos x  =  2 sin(x + π/3)', '3 sin x + 4 cos x  =  5 sin(x + α),   α ≈ 53.1°', 'max 5,   min -5'], 380, 460, 20, 58),
     ],
 }
 

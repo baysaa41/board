@@ -86,13 +86,13 @@ b4 = {
 
 b5 = {
     'id': 5, 'title': 'Бие даалт', 'minutes': 25, 'row': r'Хялбар тэгшитгэл',
-    'tex': r'$[0;2\pi)$-д: \textbf{Д1.} $\sin x=\frac{\sqrt2}2$. \ \textbf{Д2.} $\cos x=-\frac{\sqrt3}2$. \ \textbf{Д3.} $\mathrm{tg}\,x=\frac{\sqrt3}3$. \ \textbf{Д4*.} $2\sin x+\sqrt3=0$; $\cos x=1{,}2$.',
+    'tex': r'$[0;2\pi)$-д: \textbf{Д1.} $\sin x=\frac{\sqrt2}2$. \ \textbf{Д2.} $\cos x=-\frac{\sqrt3}2$. \ \textbf{Д3.} $\mathrm{tg}\,x=\frac{\sqrt3}3$. \ \textbf{Д4*.} $2\sin x+\sqrt3=0$; $\cos x=1.2$.',
     'talk': r'Д1: $\frac\pi4$, $\frac{3\pi}4$. Д2: $\frac{5\pi}6$, $\frac{7\pi}6$. Д3: $\frac\pi6$, $\frac{7\pi}6$. Д4: $\frac{4\pi}3$, $\frac{5\pi}3$; шийдгүй.',
     'notes': 'Д4*: эхлээд sin x-ийг ганцаарчил.',
     'steps': [
         {'header': 'Бие даалт'},
         pen('gray'), w('x ∈ [0; 2π)', 1050, 260, 19),
-        *task_list([('Д1.', 'sin x = √2/2'), ('Д2.', 'cos x = -√3/2'), ('Д3.', 'tg x = √3/3'), ('Д4*.', '2 sin x + √3 = 0;      cos x = 1,2')], s=21),
+        *task_list([('Д1.', 'sin x = √2/2'), ('Д2.', 'cos x = -√3/2'), ('Д3.', 'tg x = √3/3'), ('Д4*.', '2 sin x + √3 = 0;      cos x = 1.2')], s=21),
     ],
 }
 
@@ -133,13 +133,13 @@ b7 = {
 b8 = {
     'id': 8, 'title': 'Үнэлгээ 7: А', 'minutes': 35, 'row': r'Богино даалгавар (14–17-р долоо хоног)',
     'full': 'Сэдвийн үнэлгээ 7: А хэсэг',
-    'tex': r'\textbf{1.} $\sin225°$, $\cos\left(-\frac\pi3\right)$, $\mathrm{tg}\frac{5\pi}6$. \ \textbf{2.} $\cos\alpha=-0{,}6$, II мөч: $\sin\alpha$, $\mathrm{tg}\,\alpha$. \ '
+    'tex': r'\textbf{1.} $\sin225°$, $\cos\left(-\frac\pi3\right)$, $\mathrm{tg}\frac{5\pi}6$. \ \textbf{2.} $\cos\alpha=-0.6$, II мөч: $\sin\alpha$, $\mathrm{tg}\,\alpha$. \ '
            r'\textbf{3.} $y=5\cos4x$: далайц, үе. \ \textbf{4.} $\arccos\left(-\frac{\sqrt3}2\right)$. \ \textbf{5.} $\sin x=-\frac{\sqrt3}2$, $[0;2\pi)$. \ \textbf{6.} $\mathrm{tg}\,x=-1$, $[0;2\pi)$.',
-    'talk': r'1: $-\frac{\sqrt2}2$, $\frac12$, $-\frac{\sqrt3}3$. 2: 0,8; $-\frac43$. 3: 5; $\frac\pi2$. 4: $\frac{5\pi}6$. 5: $\frac{4\pi}3$, $\frac{5\pi}3$. 6: $\frac{3\pi}4$, $\frac{7\pi}4$.',
+    'talk': r'1: $-\frac{\sqrt2}2$, $\frac12$, $-\frac{\sqrt3}3$. 2: 0.8; $-\frac43$. 3: 5; $\frac\pi2$. 4: $\frac{5\pi}6$. 5: $\frac{4\pi}3$, $\frac{5\pi}3$. 6: $\frac{3\pi}4$, $\frac{7\pi}4$.',
     'notes': ('35 мин, даалгавар бүр 2 оноо.'),
     'steps': [
         {'header': 'Үнэлгээ 7: А хэсэг'},
-        *task_list([('1.', 'sin 225°,    cos(-π/3),    tg 5π/6'), ('2.', 'cos α = -0,6,   II мөч   →   sin α,   tg α'), ('3.', 'y = 5 cos 4x:   далайц,  үе'),
+        *task_list([('1.', 'sin 225°,    cos(-π/3),    tg 5π/6'), ('2.', 'cos α = -0.6,   II мөч   →   sin α,   tg α'), ('3.', 'y = 5 cos 4x:   далайц,  үе'),
                     ('4.', 'arccos(-√3/2)'), ('5.', 'sin x = -√3/2,    [0; 2π)'), ('6.', 'tg x = -1,    [0; 2π)')], gap=64, s=20),
     ],
 }
@@ -166,9 +166,9 @@ b10 = {
     'notes': ('Хариу (багшид): Г1: 60°, 300°. Г2: 2x ∈ [0; 2π]: π/4, 5π/4 → π/8, 5π/8. Г3: sin x = ±√3/2: π/3, 2π/3, 4π/3, 5π/3. '
               'Г4*: 2cos²x - 3cos x - 2 = 0 → cos x = -1/2 (2 — хая): 2π/3, 4π/3.'),
     'steps': summary(['sin x = a:    α,   π - α', 'cos x = a:    ± α', 'tg x = a:    α + kπ', 'kx  →  завсрыг хувирга;   |t| ≤ 1'],
-                     ['Г1.    cos x = 0,5,    [0°; 360°)', 'Г2.    tg 2x = 1,    [0; π]', 'Г3.    sin²x = 3/4,    [0; 2π)', 'Г4*.  2 sin²x + 3 cos x = 0,    [0; 2π)']),
+                     ['Г1.    cos x = 0.5,    [0°; 360°)', 'Г2.    tg 2x = 1,    [0; π]', 'Г3.    sin²x = 3/4,    [0; 2π)', 'Г4*.  2 sin²x + 3 cos x = 0,    [0; 2π)']),
 }
 
 build(WEEK, TITLE, parts2('sin x = a, cos x = a, tg x = a', 'Нийлмэл тэгшитгэл, үнэлгээ 7'), [b1, b2, b3, b4, b5, b6, b7, b8, b9, b10],
-      homework_tex=r'\textbf{Г1.} $\cos x=0{,}5$. \ \textbf{Г2.} $\mathrm{tg}\,2x=1$. \ \textbf{Г3.} $\sin^2x=\frac34$. \ \textbf{Г4*.} Квадрат тэгшитгэлд.',
+      homework_tex=r'\textbf{Г1.} $\cos x=0.5$. \ \textbf{Г2.} $\mathrm{tg}\,2x=1$. \ \textbf{Г3.} $\sin^2x=\frac34$. \ \textbf{Г4*.} Квадрат тэгшитгэлд.',
       answers_tex=r'Г1 — 60°, 300°. \ Г2 — $\frac\pi8$, $\frac{5\pi}8$. \ Г3 — $\frac\pi3$, $\frac{2\pi}3$, $\frac{4\pi}3$, $\frac{5\pi}3$. \ Г4 — $\frac{2\pi}3$, $\frac{4\pi}3$.')

@@ -69,7 +69,7 @@ b5 = {
     'tex': r"\textbf{Д1.} $\int\frac{4x}{2x^2+3}dx$. \ \textbf{Д2.} $\int\frac{\sin x}{1-\cos x}dx$. \ \textbf{Д3.} $\frac{3}{(x-1)(x+2)}$-ийг задлаад интегралчил. \ "
            r"\textbf{Д4*.} $\int_2^3\frac{dx}{x^2-1}$.",
     'talk': r"Д1: $\ln(2x^2+3)$. Д2: $\ln|1-\cos x|$. Д3: $\frac1{x-1}-\frac1{x+2}$ → $\ln\left|\frac{x-1}{x+2}\right|$. Д4: $\frac12\ln\left|\frac{x-1}{x+1}\right|_2^3=\frac12(\ln\frac12-\ln\frac13)=\frac12\ln\frac32$.",
-    'notes': 'Д4*: ≈ 0,203.',
+    'notes': 'Д4*: ≈ 0.203.',
     'steps': [
         {'header': 'Бие даалт'},
         *task_list([('Д1.', '∫ 4x/(2x² + 3) dx'), ('Д2.', '∫ sin x/(1 - cos x) dx'), ('Д3.', '3/((x - 1)(x + 2)):   задлаад ∫'), ('Д4*.', '∫ dx/(x² - 1),    [2; 3]')], s=22),
@@ -127,7 +127,7 @@ b9 = {
     'id': 9, 'title': 'Бие даалт 2', 'minutes': 30, 'row': r'Холимог',
     'tex': r"\textbf{Д1.} $\int\frac{2x+5}{x^2+5x+6}dx$. \ \textbf{Д2.} $\int\frac{x-5}{(x+1)(x-2)}dx$. \ \textbf{Д3.} $\int\frac{x}{(x-1)^2}dx$. \ \textbf{Д4*.} $\int_3^4\frac{x^2}{x-2}dx$.",
     'talk': r"Д1: $f'/f$: $\ln|x^2+5x+6|$. Д2: $\frac2{x+1}-\frac1{x-2}$ → $2\ln|x+1|-\ln|x-2|$. Д3: $\frac1{x-1}+\frac1{(x-1)^2}$ → $\ln|x-1|-\frac1{x-1}$. "
-           r"Д4: $x+2+\frac4{x-2}$ → $\left[\frac{x^2}2+2x+4\ln|x-2|\right]_3^4=\frac72+2+4\ln2=5{,}5+4\ln2$.",
+           r"Д4: $x+2+\frac4{x-2}$ → $\left[\frac{x^2}2+2x+4\ln|x-2|\right]_3^4=\frac72+2+4\ln2=5.5+4\ln2$.",
     'notes': 'Д1: эхлээд f′/f мөн эсэхийг шалга — задлахаас хурдан.',
     'steps': [
         {'header': 'Бие даалт'},

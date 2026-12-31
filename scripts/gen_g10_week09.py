@@ -84,13 +84,13 @@ b6 = {
     'id': 6, 'title': 'Урвуу матриц', 'minutes': 30, 'row': r'$A^{-1}=\frac1{\det A}\begin{pmatrix}d&-b\\-c&a\end{pmatrix}$',
     'full': '2×2 урвуу матриц',
     'tex': r'$AA^{-1}=A^{-1}A=I$. \fbox{$A^{-1}=\frac1{ad-bc}\begin{pmatrix}d&-b\\-c&a\end{pmatrix}$} ($\det A\ne0$). $A=\begin{pmatrix}3&1\\4&2\end{pmatrix}$: '
-           r'$A^{-1}=\frac12\begin{pmatrix}2&-1\\-4&3\end{pmatrix}=\begin{pmatrix}1&-0{,}5\\-2&1{,}5\end{pmatrix}$. Шалга: $AA^{-1}=I$.',
+           r'$A^{-1}=\frac12\begin{pmatrix}2&-1\\-4&3\end{pmatrix}=\begin{pmatrix}1&-0.5\\-2&1.5\end{pmatrix}$. Шалга: $AA^{-1}=I$.',
     'notes': ('«a, d-г солих; b, c-гийн тэмдгийг солих; det-д хуваах». Шалгалтыг заавал хийлгэ.'),
     'steps': [
         {'header': 'Урвуу матриц'},
         *mrow(['A⁻¹  =  1 / (ad - bc)  ·', [['d', '-b'], ['-c', 'a']]], 380, 300, 21, color='red'),
         pause(500),
-        *mrow(['A =', [[3, 1], [4, 2]], ',  det = 2:     A⁻¹  =  1/2 ·', [[2, -1], [-4, 3]], '=', [[1, '-0,5'], [-2, '1,5']]], 380, 450, 19),
+        *mrow(['A =', [[3, 1], [4, 2]], ',  det = 2:     A⁻¹  =  1/2 ·', [[2, -1], [-4, 3]], '=', [[1, '-0.5'], [-2, '1.5']]], 380, 450, 19),
         pen('gray'), w('шалга:   A · A⁻¹  =  I', 380, 610, 19),
     ],
 }

@@ -57,13 +57,13 @@ b1 = {
 b2 = {
     'id': 2, 'title': 'Шүргэгчийн чанар', 'minutes': 30, 'row': r'$PA=PB$; $OP$ — биссектрис; урт, өнцөг',
     'full': 'Шүргэгчийн чанар ба хэрэглээ',
-    'tex': r'$PA=PB$, $\angle APO=\angle BPO$, $\angle AOP=\angle BOP$. $OP=10$, $r=6$: $PA=\sqrt{100-36}=8$; $\sin\angle APO=\frac6{10}$, $\angle APB=2\cdot36{,}9°\approx73{,}7°$.',
+    'tex': r'$PA=PB$, $\angle APO=\angle BPO$, $\angle AOP=\angle BOP$. $OP=10$, $r=6$: $PA=\sqrt{100-36}=8$; $\sin\angle APO=\frac6{10}$, $\angle APB=2\cdot36.9°\approx73.7°$.',
     'notes': ('Тригонометр (9-р анги 20-р долоо хоног) хэрэглэх жишээ. OAPB дөрвөн өнцөгтийн A, B өнцгүүд 90°.'),
     'steps': [
         {'header': 'Шүргэгчийн чанар'},
         pen('black'), ls(['PA = PB', '∠APO = ∠BPO'], 380, 300, 21, 56),
         pause(600),
-        pen('blue'), ls(['OP = 10,   r = 6', 'PA = √(100 - 36) = 8', 'sin ∠APO = 6/10   →   ∠APB ≈ 73,7°'], 380, 450, 20, 56),
+        pen('blue'), ls(['OP = 10,   r = 6', 'PA = √(100 - 36) = 8', 'sin ∠APO = 6/10   →   ∠APB ≈ 73.7°'], 380, 450, 20, 56),
         pen('black'), circle(*O1, R1), pen('blue', 'bold'), line(T1a, P1, T1b), pen('gray'), line(T1a, O1, T1b), line(O1, P1),
         *ang(P1, T1a, O1, r=50, color='red'),
     ],
@@ -122,8 +122,8 @@ b5 = {
     'id': 5, 'title': 'Бие даалт', 'minutes': 25, 'row': r'Шүргэгч, хөвч',
     'tex': r'\textbf{Д1.} $OP=13$, $r=5$ — шүргэгч. \ \textbf{Д2.} $PA=PB=7$, $\angle APB=60°$ — $AB$. \ \textbf{Д3.} $AE=8$, $EB=3$, $CE=4$ — $ED$. \ '
            r'\textbf{Д4*.} Тойрог багтсан адил хажуут трапец: суурь 4 ба 9 — хажуу, өндөр, $r$.',
-    'talk': r'Д1: 12. Д2: 7 (зөв гурвалжин). Д3: 6. Д4: хажуу 6,5; өндөр 6; $r=3$.',
-    'notes': 'Д4*: 2 · хажуу = 4 + 9; өндөр √(6,5² - 2,5²) = 6; r = h/2.',
+    'talk': r'Д1: 12. Д2: 7 (зөв гурвалжин). Д3: 6. Д4: хажуу 6.5; өндөр 6; $r=3$.',
+    'notes': 'Д4*: 2 · хажуу = 4 + 9; өндөр √(6.5² - 2.5²) = 6; r = h/2.',
     'steps': [
         {'header': 'Бие даалт'},
         *task_list([('Д1.', 'OP = 13,   r = 5   →   шүргэгч'), ('Д2.', 'PA = PB = 7,   ∠APB = 60°   →   AB'), ('Д3.', 'AE = 8,   EB = 3,   CE = 4   →   ED'),
