@@ -1,5 +1,5 @@
 {
- "total": "25f9be41578a2308acce65474443c39342b05d14e8a5cb216bbb33b45274ee3d",
+ "total": "6c3e35cf966ed8c1ceeb567bf94fbbd5bbc4b18ad5a932ad7de9bf94b671de53",
  "lessons": 516,
  "perLesson": {
   "math-analysis-1b/week01": "c88347f239aa747b",
@@ -505,7 +505,7 @@
   "philosophy/week03": "b299381875002da0",
   "philosophy/week04": "9caed1736ab85504",
   "philosophy/week05": "867480d77f034fc8",
-  "philosophy/week06": "9f773d9798cd8eeb",
+  "philosophy/week06": "3864ede87ffa998b",
   "philosophy/week07": "b508235c296b52ef",
   "philosophy/week08": "2036e6d0bc809cb1",
   "philosophy/week09": "3807241a192347cb",
@@ -515,7 +515,7 @@
   "philosophy/week13": "9b05247cb53c9232",
   "philosophy/week14": "669cc8b8feaad2e0",
   "philosophy/week15": "2147fc1279d015b5",
-  "philosophy/week16": "500494d282795676",
+  "philosophy/week16": "ac9f6a740682c81c",
   "promo/week02": "e7997b84497a98e0",
   "promo/week05": "88cc3a8929441dd1"
  }
