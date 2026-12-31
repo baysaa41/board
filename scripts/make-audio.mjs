@@ -140,7 +140,7 @@ async function main() {
       console.log(`самбар ${it.id}: өөрчлөгдөөгүй — алгаслаа`); continue;
     }
     process.stdout.write(`самбар ${it.id}: үүсгэж байна… `);
-    const { id, buf } = await generate(key, { voiceId, text: it.text, title: `${lesson.title} · самбар ${it.id}` });
+    const { id, buf } = await generate(key, { voiceId, text: it.text, title: `${lesson.title.slice(0, 90)} · самбар ${it.id}` /* API урт гарчгийг (139 тэмдэгт) HTTP 400-аар буцаадаг */ });
     writeFileSync(join(`public/lessons/${course}`, rel), buf);
     manifest[it.id] = { hash, voiceId, generation: id, chars: it.chars, at: new Date().toISOString() };
     writeFileSync(manifestFile, JSON.stringify(manifest, null, 1) + '\n');

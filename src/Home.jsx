@@ -125,18 +125,64 @@ export default function Home({ courses, error, onPick, index, resume, onResume, 
   );
 }
 
+// «Курс · C · 2025–2026 (ММО-62) · 5–6-р анги · Сэдэв» хэлбэрийн гарчиг (олимпиадын анализ) → ангилал, он
+const CAT_RE = /^[A-ZА-ЯЁӨҮ]$/u;
+function parseCategory(title) {
+  const [, cat = '', year = '', grades = '', ...rest] = title.split(' · ');
+  const y = year.match(/\d{4}/);
+  if (!CAT_RE.test(cat) || !y) return null;
+  const ol = year.match(/\(([^)]+)\)/);
+  return { cat, year: Number(y[0]), yearLabel: year, grades, topic: rest.join(' · '), short: ol ? ol[1].replace(/\D+/g, '') : y[0].slice(2) };
+}
+
+// Бүх хичээл ангилалтай бол ангиллаар бүлэглэж, бүлэг дотор оныг буурахаар эрэмбэлнэ; эс бөгөөс null
+export function groupByCategory(lessons) {
+  if (!lessons.length) return null;
+  const parsed = lessons.map(l => ({ l, p: parseCategory(l.title) }));
+  if (parsed.some(x => !x.p)) return null;
+  const groups = new Map();
+  for (const x of parsed) {
+    if (!groups.has(x.p.cat)) groups.set(x.p.cat, { cat: x.p.cat, grades: x.p.grades, items: [] });
+    groups.get(x.p.cat).items.push(x);
+  }
+  return [...groups.values()]
+    .sort((a, b) => a.cat.localeCompare(b.cat))
+    .map(g => ({ ...g, items: g.items.sort((a, b) => b.p.year - a.p.year || a.l.path.localeCompare(b.l.path)) }));
+}
+
+function WeekCard({ l, statusOf, onPick, num, label, topic }) {
+  const status = statusOf?.(l.path) || 'none';
+  return (
+    <li>
+      <button className={`week-card ${status}`} onClick={() => onPick(l.path)}>
+        <span className="week-num">{num}</span>
+        <span className="week-text">
+          <span className="week-label">{label}</span>
+          <span className="week-topic">{topic}</span>
+        </span>
+        {status !== 'none' && (
+          <span className={`week-status ${status}`} title={status === 'done' ? 'Бүх самбар бичигдсэн' : 'Зарим самбар бичигдсэн'}>
+            {status === 'done' ? '✓' : '◐'}
+          </span>
+        )}
+      </button>
+    </li>
+  );
+}
+
 // Хоёр дахь хуудас: сонгосон хөтөлбөрийн долоо хоногийн жагсаалт → самбар (+ хайлт, явцын ✓)
 export function Weeks({ course, lessons, onPick, onBack, statusOf, guest = false }) {
   const [q, setQ] = useState('');
   const query = q.trim().toLowerCase();
   const shown = query ? lessons.filter(l => l.title.toLowerCase().includes(query)) : lessons;
+  const groups = groupByCategory(shown);
 
   return (
     <main className="home">
       <header>
         <button className="home-back" onClick={onBack}>← Хөтөлбөрүүд</button>
         <h1>{course?.title}</h1>
-        <p>Долоо хоногоо сонгоно уу{guest && ' · хичээлийг үзэхэд MathMinds-ээр нэвтэрнэ'}</p>
+        <p>{groups ? 'Ангилал, он сонгоно уу' : 'Долоо хоногоо сонгоно уу'}{guest && ' · хичээлийг үзэхэд MathMinds-ээр нэвтэрнэ'}</p>
         <input
           className="home-search"
           type="search"
@@ -147,29 +193,27 @@ export function Weeks({ course, lessons, onPick, onBack, statusOf, guest = false
         />
       </header>
       {query && shown.length === 0 && <p className="home-muted">Илэрц олдсонгүй.</p>}
-      <ol className="week-list">
-        {shown.map(l => {
-          // «Курс · 3-р долоо хоног · Сэдэв» → дугаар, сэдэв
-          const [, week = '', ...rest] = l.title.split(' · ');
-          const status = statusOf?.(l.path) || 'none';
-          return (
-            <li key={l.path}>
-              <button className={`week-card ${status}`} onClick={() => onPick(l.path)}>
-                <span className="week-num">{week.replace('-р долоо хоног', '')}</span>
-                <span className="week-text">
-                  <span className="week-label">{week}</span>
-                  <span className="week-topic">{rest.join(' · ') || week}</span>
-                </span>
-                {status !== 'none' && (
-                  <span className={`week-status ${status}`} title={status === 'done' ? 'Бүх самбар бичигдсэн' : 'Зарим самбар бичигдсэн'}>
-                    {status === 'done' ? '✓' : '◐'}
-                  </span>
-                )}
-              </button>
-            </li>
-          );
-        })}
-      </ol>
+      {groups ? groups.map(g => (
+        <section key={g.cat} className="week-group" aria-label={`${g.cat} ангилал`}>
+          <h2 className="home-section week-group-title">{g.cat} ангилал <span>· {g.grades}</span></h2>
+          <ol className="week-list">
+            {g.items.map(({ l, p }) => (
+              <WeekCard key={l.path} l={l} statusOf={statusOf} onPick={onPick} num={p.short} label={p.yearLabel} topic={p.topic || p.yearLabel} />
+            ))}
+          </ol>
+        </section>
+      )) : (
+        <ol className="week-list">
+          {shown.map(l => {
+            // «Курс · 3-р долоо хоног · Сэдэв» → дугаар, сэдэв
+            const [, week = '', ...rest] = l.title.split(' · ');
+            return (
+              <WeekCard key={l.path} l={l} statusOf={statusOf} onPick={onPick}
+                num={week.replace('-р долоо хоног', '')} label={week} topic={rest.join(' · ') || week} />
+            );
+          })}
+        </ol>
+      )}
     </main>
   );
 }

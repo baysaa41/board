@@ -57,10 +57,10 @@ def answer(text, x, y, size=22):
     return [pen('red', 'bold'), w(text, x, y, size, boxed=True), pen('black')]
 
 
-def intro(cat, grades, problems, n_score=7):
+def intro(cat, grades, problems, n_score=7, olymp='ММО-61', date='2024.12.14'):
     """1-р самбар: олимпиадын тухай + бодлогуудын сэдэв, оноо."""
-    steps = [pen('black'), w('2024.12.14', 1560, 135, 18), pause(500),
-             pen('blue', 'bold'), w(f'ММО-61 · Аймаг, дүүргийн олимпиад · {cat} ангилал', 360, 140, 26, underline=True),
+    steps = [pen('black'), w(date, 1560, 135, 18), pause(500),
+             pen('blue', 'bold'), w(f'{olymp} · Аймаг, дүүргийн олимпиад · {cat} ангилал', 360, 140, 26, underline=True),
              pause(700),
              pen('black'), ls([f'II даваа, I шат  ·  {grades}  ·  {len(problems)} бодлого × {n_score} оноо  ·  уламжлалт (бичгээр)'],
                               380, 250, 18),
@@ -73,9 +73,16 @@ def intro(cat, grades, problems, n_score=7):
     return steps
 
 
-def lesson(week, cat, grades, topic, parts, boards):
-    return {'title': f'{LABEL} · {cat} · 2024–2025 (ММО-61) · {grades} · {topic}', 'week': week,
-            'date': datetime.date.today().strftime('%Y.%m.%d'), 'parts': parts, 'boards': boards, 'sources': SOURCE_61}
+def lesson(week, cat, grades, topic, parts, boards, year='2024–2025', olymp='ММО-61', sources=None):
+    return {'title': f'{LABEL} · {cat} · {year} ({olymp}) · {grades} · {topic}', 'week': week,
+            'date': datetime.date.today().strftime('%Y.%m.%d'), 'parts': parts, 'boards': boards,
+            'sources': sources or SOURCE_61}
+
+
+def source(n, date, pdf):
+    """ММО-n цувралын эх сурвалж."""
+    return {'ММО': f'Монголын Математикийн {n}-р олимпиад, II давааны I шат ({date}) — бодлого ба албан ёсны бодолт '
+                   f'(https://www.mmo.mn/olympiads/problems/?year={n}, цуврал {pdf})'}
 
 
 def save_district(week, les):
@@ -250,3 +257,32 @@ def e6_boards(start, code, minutes=(10, 25)):
                   *answer('Зөрчил  ⇒  чадахгүй', 420, 710, 22)],
     }
     return [b_a, b_b]
+
+
+# ── ММО-58: ковидын үеийн онлайн/хагас онлайн зохион байгуулалт (mmo.mn мэдээ, 2022.02) ──
+_C58_MIN = {'D': 150, 'E': 180, 'F': 210}
+
+
+def covid58(cat, x=1345, y=330, maxw=455):
+    """Танилцуулгын самбарын баруун талд ММО-58-ийн онцлог хэлбэрийг бичнэ."""
+    items = ['Аймаг бүрд биш, 4 бүс ба УБ-ын дүүргүүдэд: «Бүс, дүүргийн олимпиад».',
+             '2022.02.19, 10:00-д орон даяар нэг зэрэг.']
+    if cat == 'C':
+        items += ['Бага ангилал: нөхөх тест, гэрээсээ онлайнаар (mmo.mn), 60 минут, камерын хяналтгүй.']
+    else:
+        extra = ' (тэр жил Дунд 1 = 6–8-р анги)' if cat == 'D' else ''
+        items += [f'4 бодлого, {_C58_MIN[cat]} минут{extra}.',
+                  'Шалгалтын төв эсвэл гэрээсээ Zoom-ын камерын хяналттай.',
+                  'Бодолтоо имэйлээр илгээж, mmo.mn-д хуулсан; засалт онлайн.']
+    steps = [pause(500), pen('red', 'bold'), w('Ковидын үе (2022)', x, y, 19), pen('black')]
+    yy = y + 52
+    for it in items:
+        lines = wrap('– ' + it, 16, maxw)
+        steps.append(ls(lines, x, yy, 16, 36))
+        yy += 36 * len(lines) + 8
+    return steps
+
+
+COVID58_NOTE = (' Ковидын улмаас ММО-58-ийн энэ шат «Бүс, дүүргийн олимпиад» нэрээр (4 бүс + УБ-ын дүүргүүд), хагас цахим '
+                'хэлбэрээр явагдсан: Бага ангилал гэрээсээ онлайн тест; Дунд, Ахлах ангилал шалгалтын төвд эсвэл гэрээсээ '
+                'Zoom-ын камерын хяналттай, бодолтоо имэйлээр илгээж mmo.mn-д хуулсан, засалт онлайн. Эх сурвалж: mmo.mn мэдээ, 2022.02.17–21.')
