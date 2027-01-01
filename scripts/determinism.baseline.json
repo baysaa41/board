@@ -1,5 +1,5 @@
 {
- "total": "6c3e35cf966ed8c1ceeb567bf94fbbd5bbc4b18ad5a932ad7de9bf94b671de53",
+ "total": "c6126ace4bb4f8f02f477d462cf9753b21b984f6bce581166944337c1d2ef339",
  "lessons": 516,
  "perLesson": {
   "math-analysis-1b/week01": "c88347f239aa747b",
@@ -302,9 +302,9 @@
   "math-grade5/week33": "b06718a3b74baf29",
   "math-grade5/week34": "66530689be8df413",
   "math-grade5/week35": "3e7b89ac2808b7d2",
-  "math-grade6/week01": "96f996d4433342b6",
-  "math-grade6/week02": "65593d924cf44202",
-  "math-grade6/week03": "3a1d73ee01b1c425",
+  "math-grade6/week01": "ac0a5324233e3c7d",
+  "math-grade6/week02": "897afd96ef2544f5",
+  "math-grade6/week03": "252b909a8b09be3c",
   "math-grade6/week04": "84414b1cbc6ac5b7",
   "math-grade6/week05": "f8e0934399602f72",
   "math-grade6/week06": "e9e831e618817b2e",
@@ -517,6 +517,6 @@
   "philosophy/week15": "2147fc1279d015b5",
   "philosophy/week16": "ac9f6a740682c81c",
   "promo/week02": "e7997b84497a98e0",
-  "promo/week05": "88cc3a8929441dd1"
+  "promo/week05": "74b9e4dd70e8dd03"
  }
 }
