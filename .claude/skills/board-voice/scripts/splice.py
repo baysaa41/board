@@ -2,6 +2,7 @@
 """Дууны нэг хэсгийг (1–3 өгүүлбэр) шинээр үүсгэсэн mp3-аар солино. Дахин шахахгүй: MP3 фреймүүдийг чимээгүй завсарт залгана.
 
   python3 splice.py <хичээл> <самбар> <эхлэх> <дуусах> <шинэ.mp3> <гаралт.mp3> [<ш0> <ш1>]
+  python3 splice.py --pauses <шинэ.mp3>      # завсруудыг хэвлэнэ: ш0, ш1-ийг эндээс сонгоно
 эхлэх / дуусах — show.py-ийн цаг (сек): солих өгүүлбэрийн эхлэл ба ДАРААГИЙН өгүүлбэрийн эхлэл ('end' — дууны төгсгөл).
 ш0 / ш1 — шинэ файлыг хөрш өгүүлбэртэй нь үүсгэсэн бол авах өгүүлбэрийн эхлэл ба дараагийнх нь эхлэл (шинэ файлын цагаар).
 Хэвлэх зүйл: чангарал, хоолойн өндрийн зөрүү. Чангарлыг 1.5 дБ алхмаар автоматаар тэгшилнэ."""
@@ -65,7 +66,16 @@ def pitch(x, th):
         if c[j] > .45 * c[0]: v.append(SR / j)
     return float(np.median(v))
 
+def pauses(f):
+    x, = decode(f); r = rms(x); q = r < np.sort(r)[int(len(r) * .9)] * .05; i = 0; print(f'нийт {len(x) / SR:.2f} сек')
+    while i < len(r):
+        j = i
+        while j < len(r) and q[j] == q[i]: j += 1
+        if q[i] and j - i >= 18: print(f'  завсар {i / 100:.2f}–{j / 100:.2f} ({(j - i) / 100:.2f})')
+        i = j
+
 def main():
+    if sys.argv[1:2] == ['--pauses'] and len(sys.argv) == 3: return pauses(sys.argv[2])
     if len(sys.argv) not in (7, 9): sys.exit(__doc__)
     les, n, t0, t1, new, out = sys.argv[1:7]; cut = [float(v) for v in sys.argv[7:]]; c, w = les.split('/')
     old = R / f'public/lessons/{c}/audio/{w}-board{n}.mp3'; assert Path(out).resolve() != old.resolve(), 'гаралтыг тусдаа файлд бич'
