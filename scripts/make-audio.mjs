@@ -4,6 +4,7 @@
 //   node scripts/make-audio.mjs <курс>/<долоо хоног>                 # ТООЦОО л харуулна (кредит зарцуулахгүй)
 //   node scripts/make-audio.mjs promo/week05 --list-voices           # хоолойн жагсаалт (GET /voices)
 //   node scripts/make-audio.mjs promo/week05 --voice <voice_id> --yes   # ҮҮСГЭНЭ (кредит зарцуулна)
+//   нэмэлт: --stability 0..1, --similarity 0..1 (анхдагч 0.5, 0.75), --take N (ижил текстийг дахин үүсгэх: үгүй бол API хуучныг буцаана)
 //   нэмэлт: --field subtitle|notes|audioText (текстийн эх; анхдагч: audioText → subtitle), --board 3 (нэг самбар), --force
 //
 // Түлхүүр: NOMAD_API_KEY орчны хувьсагч эсвэл ~/.nomad.env (NOMAD_API_KEY=...). Түлхүүр хөтөчид/хичээлд ОРОХГҮЙ.
@@ -37,8 +38,8 @@ export function estimate(lesson, { field = null, only = null } = {}) {
 }
 
 /** Давтан ажиллуулахад давхар төлөхгүйн тулд тогтмол UUID (хоолой + текстээс). */
-export function idempotencyKey(voiceId, text) {
-  const h = createHash('sha256').update(`${voiceId}\n${text}`).digest('hex');
+export function idempotencyKey(voiceId, text, extra = '') {
+  const h = createHash('sha256').update(`${voiceId}\n${text}${extra && `\n${extra}`}`).digest('hex');
   const v = h.slice(0, 32).split('');
   v[12] = '4'; v[16] = '8'; // UUID хувилбар/хувилбарын битүүд
   const s = v.join('');
@@ -68,11 +69,12 @@ async function api(key, path, init = {}) {
   return body;
 }
 
-async function generate(key, { voiceId, text, title }) {
+async function generate(key, { voiceId, text, title, settings = {}, take = '' }) {
+  const extra = Object.keys(settings).length || take ? JSON.stringify([settings, take]) : '';
   const job = await api(key, '/generations', {
     method: 'POST',
-    headers: { 'Idempotency-Key': idempotencyKey(voiceId, text) },
-    body: JSON.stringify({ voice_id: voiceId, text, language_code: 'mn', title }),
+    headers: { 'Idempotency-Key': idempotencyKey(voiceId, text, extra) },
+    body: JSON.stringify({ voice_id: voiceId, text, language_code: 'mn', title, ...settings }),
   });
   const id = job.id ?? job.data?.id;
   if (!id) throw new Error(`id олдсонгүй: ${JSON.stringify(job).slice(0, 200)}`);
@@ -127,6 +129,12 @@ async function main() {
   if (!voiceId) { console.error('--voice <voice_id> шаардлагатай (--list-voices-ээр харна)'); process.exit(2); }
   if (!key) { console.error('NOMAD_API_KEY байхгүй (~/.nomad.env эсвэл орчны хувьсагч)'); process.exit(1); }
 
+  const settings = {};
+  for (const k of ['stability', 'similarity']) if (opt(k) != null) {
+    settings[k] = Number(opt(k));
+    if (!(settings[k] >= 0 && settings[k] <= 1)) { console.error(`--${k} 0–1 байх ёстой`); process.exit(2); }
+  }
+  const take = opt('take') || '';
   const course = path.split('/')[0], name = path.split('/')[1];
   const dir = `public/lessons/${course}/audio`;
   const manifestFile = join(dir, `${name}.manifest.json`);
@@ -140,9 +148,9 @@ async function main() {
       console.log(`самбар ${it.id}: өөрчлөгдөөгүй — алгаслаа`); continue;
     }
     process.stdout.write(`самбар ${it.id}: үүсгэж байна… `);
-    const { id, buf } = await generate(key, { voiceId, text: it.text, title: `${lesson.title.slice(0, 90)} · самбар ${it.id}` /* API урт гарчгийг (139 тэмдэгт) HTTP 400-аар буцаадаг */ });
+    const { id, buf } = await generate(key, { voiceId, settings, take, text: it.text, title: `${lesson.title.slice(0, 90)} · самбар ${it.id}` /* API урт гарчгийг (139 тэмдэгт) HTTP 400-аар буцаадаг */ });
     writeFileSync(join(`public/lessons/${course}`, rel), buf);
-    manifest[it.id] = { hash, voiceId, generation: id, chars: it.chars, at: new Date().toISOString() };
+    manifest[it.id] = { hash, voiceId, generation: id, chars: it.chars, ...settings, at: new Date().toISOString() };
     writeFileSync(manifestFile, JSON.stringify(manifest, null, 1) + '\n');
     spent += it.chars * CREDITS_PER_CHAR;
     console.log(`${(buf.length / 1024).toFixed(0)} KB → ${rel}`);
